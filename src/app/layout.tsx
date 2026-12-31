@@ -1,13 +1,10 @@
 import type { Metadata } from 'next'
 import { Analytics } from '@vercel/analytics/next'
 import { analyticsEnabled } from './analytics'
-import { APP_DESCRIPTION, APP_TITLE } from './site'
+import { siteMetadata } from './site'
 import './globals.css'
 
-export const metadata: Metadata = {
-  title: APP_TITLE,
-  description: APP_DESCRIPTION,
-}
+export const metadata: Metadata = siteMetadata
 
 export default function RootLayout({
   children,

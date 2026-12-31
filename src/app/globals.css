@@ -1,26 +1,26 @@
 @import "tailwindcss";
 
-/* 画面定義書 §7 のデザイントークン（仮）。役割の名前で置き、計画 5（V-2）で値を決め直す */
+/* 画面定義書 §7 のデザイントークン。役割の名前で置く。値を変えるときは §7 の表と、コントラスト比の目安（tokens.test.ts）に合わせる */
 @theme {
-  --color-primary: #0d9488;
+  --color-primary: #0f766e;
   --color-primary-soft: #f0fdfa;
   --color-ink: #1f2937;
-  --color-sub: #6b7280;
+  --color-sub: #636b77;
   --color-line: #e5e7eb;
   --color-card: #f3f4f6;
   --color-card-head-ink: #374151;
-  --color-rest-bg: #fee2e2;
+  --color-rest-bg: #fef2f2;
   --color-rest-ink: #b91c1c;
-  --color-company-bg: #e0e7ff;
+  --color-company-bg: #eef2ff;
   --color-company-ink: #3730a3;
-  --color-candidate-line: #f59e0b;
-  --color-candidate-bg: #fffbeb;
+  --color-candidate-line: #d97706;
+  --color-candidate-bg: #fef3c7;
   --color-has-bg: #d1fae5;
   --color-has-ink: #065f46;
   --color-warn-bg: #fef3c7;
   --color-warn-ink: #92400e;
   --color-none-bg: #f3f4f6;
-  --color-none-ink: #6b7280;
+  --color-none-ink: #636b77;
   --color-long-bg: #ede9fe;
   --color-long-ink: #5b21b6;
   --color-long-line: #7c3aed;

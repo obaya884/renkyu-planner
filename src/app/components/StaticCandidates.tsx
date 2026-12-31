@@ -3,12 +3,16 @@ import { T, describeCandidateParts, holidayNote, quarterHeading } from '@/app/te
 import { type CandidateGroup, bestCandidate } from '@/domain/candidates/groupCandidates'
 import type { IsoDate } from '@/domain/shared/date'
 
-/** §3.10。文のあとに設定画面の「祝日について」への「くわしく」。最初の HTML と、端末で描く画面の両方のいちばん下に置く */
+/**
+ * §3.10。文のあとに設定画面の「祝日について」への「くわしく」。
+ * 「くわしく」は行の中の要素のまま、上下の余白で押せる高さ（44px）を取る。行の中の要素の上下の余白は行の高さを広げないので、折り返しても行のあいだが空かない。
+ * 最初の HTML と、端末で描く画面の両方のいちばん下に置く
+ */
 export function HolidayNote({ confirmedUntil }: { confirmedUntil: IsoDate }) {
   return (
     <p className="text-sm text-sub">
       {holidayNote(confirmedUntil)}
-      <Link href="/settings#holidays" className="ml-1 inline-flex min-h-11 items-center text-primary">
+      <Link href="/settings#holidays" className="ml-1 py-3.5 text-primary">
         {T.holidayMore}
       </Link>
     </p>

@@ -25,11 +25,19 @@ test('F-605・§3.10: 祝日の 1 行の「くわしく」は、設定画面の�
   const h = html(<HolidayNote confirmedUntil="2027-12-31" />)
   expect(h).toContain('祝日は内閣府の公表データです。2027年12月31日まで確定。')
   expect(h).toMatch(/<a[^>]*href="\/settings#holidays"[^>]*>くわしく</)
+  // §3.10: 折り返しても行のあいだを広げない。押せる高さは、行の高さに関わらない上下の余白で取る（14px の文字の高さ 約 17px + 14px × 2 = 約 45px）
+  const link = classesIn(h.match(/<a[^>]*>/)?.[0] ?? '')
+  expect(link).toContain('py-3.5')
+  for (const c of ['inline-flex', 'inline-block', 'min-h-11']) expect(link).not.toContain(c)
 })
 test('F-509・§3.12: 記録が消えることの 1 行の「バックアップを取る」は、設定画面の「記録のバックアップ」へ', () => {
   const h = html(<StorageLossNote />)
   expect(h).toContain('この端末では、しばらく開かないと記録が消えることがあります。')
   expect(h).toMatch(/<a[^>]*href="\/settings#transfer"[^>]*>バックアップを取る</)
+  // §3.12: 折り返したときの行のあいだは、祝日の 1 行（§3.10）と同じ
+  const link = classesIn(h.match(/<a[^>]*>/)?.[0] ?? '')
+  expect(link).toContain('py-3.5')
+  for (const c of ['inline-flex', 'inline-block', 'min-h-11']) expect(link).not.toContain(c)
 })
 test('F-605・§6: 「祝日について」の節。最終更新の日は出さない', () => {
   const h = html(<HolidayAbout confirmedUntil="2027-12-31" />)
