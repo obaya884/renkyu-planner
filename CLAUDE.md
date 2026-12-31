@@ -27,7 +27,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## 技術スタックとコマンド
 
-Next.js 16.4.5（App Router）/ React 19.3.1 / TypeScript 5 / Tailwind CSS 4（`@tailwindcss/postcss`）/ Vitest 5 / ESLint 10 + eslint-config-next。Node 22 以上。
+Next.js 16.4.5（App Router）/ React 19.3.1 / TypeScript 5 / Tailwind CSS 4（`@tailwindcss/postcss`）/ Vitest 5 / ESLint 10 + eslint-config-next。Node 26。
 
 ```sh
 npm run dev           # 開発サーバー（http://localhost:3000）
