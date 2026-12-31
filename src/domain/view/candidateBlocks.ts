@@ -2,6 +2,7 @@ import { isValidCompanyHoliday } from '../calendar/companyHoliday'
 import { MAX_RUN_DAYS, type RestCalendar, type RestKind, type Run, inCompanyHoliday, runContaining } from '../calendar/restDays'
 import { type Candidate, findCandidates } from '../candidates/findCandidates'
 import { groupCandidates } from '../candidates/groupCandidates'
+import { isSettledCore } from '../candidates/settled'
 import { monthGaps } from '../candidates/monthGap'
 import { isShort } from '../leave/amount'
 import { type UsageTable, grantYearOfType, usageTableOf } from '../leave/balance'
@@ -95,7 +96,7 @@ export type CandidateRow = Readonly<{
 }>
 
 /** 同じ核の候補の組（R-5）。head は見出しの元（§3.7） */
-export type CandidateGroupView = Readonly<{ core: IsoDate; head: CoreHead; primary: readonly CandidateRow[]; rest: readonly CandidateRow[]; restLongest: RestLongest }>
+export type CandidateGroupView = Readonly<{ core: IsoDate; head: CoreHead; settled: boolean; primary: readonly CandidateRow[]; rest: readonly CandidateRow[]; restLongest: RestLongest }>
 /** 「もっと多く休む取り方」の札（§3.7）。days はまとめた中でいちばん長い連休の日数、long はそれが 5 連休以上（R-14）か。long なら長めの色、でなければ灰色 */
 export type RestLongest = Readonly<{ days: number; long: boolean }>
 /** 祝日のない月の候補（R-8） */
@@ -175,16 +176,17 @@ export function candidateBlocks(ctx: Ctx, active: readonly Quarter[]): { groups:
   }
   const cands = findCandidates({ ...range, entryDates: new Set(input.entries.map((e) => e.date)) })
 
-  for (const g of groupCandidates(cands)) {
-    // §5.1: 休む日数がいちばん少ないもの全部を開かずに見せる。順は groupCandidates の R-7 のまま
+  for (const g of groupCandidates(cands, (core) => isSettledCore(cal, core))) {
+    // §5.1: 休む日数がいちばん少ないもの全部を開かずに見せる。順は groupCandidates の R-7 のまま。
+    // 日程を入れた組（R-21）は開かずに見せる候補を持たず、全部を rest に持つ。月カレンダーの印（primaryDays）も付かない
     const fewest = Math.min(...g.candidates.map((c) => c.leaveDays.length))
-    const isPrimary = (c: Candidate) => c.leaveDays.length === fewest
+    const isPrimary = (c: Candidate) => !g.settled && c.leaveDays.length === fewest
     const primary = g.candidates.filter(isPrimary).map((c) => candidateRow(ctx, c))
     const rest = g.candidates.filter((c) => !isPrimary(c)).map((c) => candidateRow(ctx, c))
     for (const r of primary) for (const d of r.leaveDays) primaryDays.add(d)
     groups.push({
       quarterStart: g.quarterStart,
-      block: { core: g.core, head: coreHeadOf(ctx, g.core), primary, rest, restLongest: restLongestOf(rest) },
+      block: { core: g.core, head: coreHeadOf(ctx, g.core), settled: g.settled, primary, rest, restLongest: restLongestOf(rest) },
     })
   }
 

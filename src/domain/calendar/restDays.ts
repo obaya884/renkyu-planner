@@ -41,8 +41,8 @@ export function buildRestCalendar(input: {
   return { kindOf, isRest: (d) => kindOf(d) !== null }
 }
 
-/** d を含む休みの並びを、両側に伸ばして返す。d が休みの日でなければ null */
-function runAround(cal: RestCalendar, d: IsoDate): Run | null {
+/** d を含む休みの並びを、両側に伸ばして返す。長さは問わない（1 日や 2 日の並びも返す）。d が休みの日でなければ null */
+export function runAround(cal: RestCalendar, d: IsoDate): Run | null {
   if (!cal.isRest(d)) return null
   // 前へ伸ばしてから後ろへ伸ばし、合計が MAX_RUN_DAYS に達したら止める（R-2）
   let start = d

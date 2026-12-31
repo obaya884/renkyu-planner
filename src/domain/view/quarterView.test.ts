@@ -28,8 +28,8 @@ test('F-502: 月カレンダーの印と優先', () => {
 })
 test('F-203・R-7: 候補の組。休む日数がいちばん少ない候補を全部 primary に、残りを rest に', () => {
   const groups = q4.groups
-  expect(groups.map((g) => g.core)).toEqual(['2026-12-30', '2026-11-23']) // 12/25 を休むと 10 連休（効率 10）が先
-  const nov = groups[1]
+  expect(groups.map((g) => g.core)).toEqual(['2026-11-23', '2026-12-30']) // 12/30 の組は 12/28・29 に日程があるので、あとに並ぶ（R-21）
+  const nov = groups[0]
   expect(nov.primary.map((r) => r.leaveDays)).toEqual([['2026-11-20'], ['2026-11-24']])
   expect(nov.primary[0]).toMatchObject({ run: { start: '2026-11-20', end: '2026-11-23', days: 4 }, long: false, unconfirmed: false, nextGrantYear: false, shortMinutes: null })
   expect(nov.rest).toHaveLength(7)
@@ -38,14 +38,15 @@ test('F-203・R-7: 候補の組。休む日数がいちばん少ない候補を�
 })
 test('F-203・§5.1: primary は休む日数がいちばん少ない候補の全部（効率の差を問わない）。連休の長い順', () => {
   const plan = (date: string) => ({ id: date, date, leaveTypeId: 'paid', amount: { unit: 'day' }, title: '' }) as const
-  const input = { ...SHEET, entries: [...SHEET.entries, plan('2026-11-24'), plan('2026-11-25'), plan('2026-11-26')] }
+  // 11/25〜27 に日程。11/24(火) を休むと 11/21〜11/29 の 9 連休、11/20(金) を休むと 4 連休。11/23 の並びには日程が無いので、日程を入れた組ではない（R-21）
+  const input = { ...SHEET, entries: [...SHEET.entries, plan('2026-11-25'), plan('2026-11-26'), plan('2026-11-27')] }
   const [v] = buildQuarterViews(input, qs)
   const nov = v.groups.find((g) => g.core === '2026-11-23')
   if (!nov) throw new Error('11/23 の組が無い')
   const primary = nov.primary.map((r) => r.leaveDays)
-  expect(primary).toContainEqual(['2026-11-27'])
+  expect(primary).toContainEqual(['2026-11-24'])
   expect(primary).toContainEqual(['2026-11-20'])
-  expect(primary.findIndex((d) => d[0] === '2026-11-27')).toBeLessThan(primary.findIndex((d) => d[0] === '2026-11-20'))
+  expect(primary.findIndex((d) => d[0] === '2026-11-24')).toBeLessThan(primary.findIndex((d) => d[0] === '2026-11-20'))
   expect(nov.primary.every((r) => r.leaveDays.length === 1)).toBe(true)
   expect(nov.rest.some((r) => r.leaveDays.length === 1)).toBe(false)
 })
@@ -271,4 +272,30 @@ test('R-20: 過ぎた四半期には出さない', () => {
   const [past] = buildQuarterViews(withTypes(freeType), planningQuarters('2026-11-15', -1))
   expect(past.past).toBe(true)
   expect(past.together).toEqual([])
+})
+
+test('F-213・R-21: 日程を入れた組は、そうでない組のあとに並び、開かずに見せる候補を持たない。候補の全部を rest に、休む日数の少ない順で持つ', () => {
+  const q1 = buildQuarterViews(SHEET, qs)[1]
+  // 2/12 と 2/22 に日程がある。2/11 と 2/23 の組は日程を入れた組
+  expect(q1.groups.map((g) => [g.core, g.settled])).toEqual([
+    ['2027-01-11', false],
+    ['2027-03-22', false],
+    ['2027-02-11', true],
+    ['2027-02-23', true],
+  ])
+  const g = q1.groups[2]
+  expect(g.primary).toEqual([])
+  expect(g.rest.map((r) => [r.leaveDays.length, r.run.days])).toEqual([[1, 5], [1, 5], [2, 6], [2, 6], [2, 6], [3, 9], [3, 7], [3, 7], [3, 7]])
+  expect(g.restLongest).toEqual({ days: 9, long: true })
+  // 日程を入れていない組は、今までどおり
+  expect(q1.groups[0].primary.map((r) => r.leaveDays)).toEqual([['2027-01-08'], ['2027-01-12']])
+  expect(q1.groups[0].rest).toHaveLength(7)
+})
+test('F-213・§3.6: 日程を入れた組の候補には、月カレンダーの候補の印を付けない', () => {
+  const [a, b, c] = buildQuarterViews(SHEET, qs)
+  const marked = (v: typeof a) => v.months.flatMap((m) => m.weeks.flat()).filter((x) => x?.mark === 'candidate').map((x) => x?.date)
+  expect(marked(a)).toEqual(['2026-11-20', '2026-11-24']) // 12/30 の組（12/28・29 に日程）の 12/25 には付けない
+  expect(marked(b)).toEqual(['2027-01-08', '2027-01-12', '2027-03-19', '2027-03-23']) // 1/4、2/10、2/15、2/19、2/24 には付けない
+  expect(marked(c)).toEqual([]) // 4/30 に日程。4/29 の組だけなので、候補の印は無い
+  expect(c.marks).not.toContain('candidate')
 })

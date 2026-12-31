@@ -54,11 +54,11 @@ test('§3.7: 連休が 9 日以下は normal、10 日以上は small のマス',
   // 12/26〜1/3 は 9 日、12/25〜1/3 は 10 日
   expect(stripOf(ctx, [], { start: '2026-12-26', end: '2027-01-03', days: 9 }).size).toBe('normal')
   expect(stripOf(ctx, ['2026-12-25'], { start: '2026-12-25', end: '2027-01-03', days: 10 }).size).toBe('small')
-  // 組み立ての行にも持つ。12/30 の組の 12/25(金) を休む候補は 12/25〜1/3 の 10 連休
+  // 組み立ての行にも持つ。12/30 の組の 12/25(金) を休む候補は 12/25〜1/3 の 10 連休。12/28・29 に日程がある組なので、候補は rest に持つ（R-21）
   const dec = buildQuarterViews(SHEET, qs)[0].groups.find((g) => g.core === '2026-12-30')
-  expect(dec?.primary[0].leaveDays).toEqual(['2026-12-25'])
-  expect(dec?.primary[0].strip.size).toBe('small')
-  expect(dec?.primary[0].strip.days).toHaveLength(10)
+  expect(dec?.rest[0].leaveDays).toEqual(['2026-12-25'])
+  expect(dec?.rest[0].strip.size).toBe('small')
+  expect(dec?.rest[0].strip.days).toHaveLength(10)
 })
 
 // ---- 組の見出しの元（要件定義書 §5.1、画面定義書 §3.7） ----
