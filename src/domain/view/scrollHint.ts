@@ -28,3 +28,14 @@ const COLUMN_TOLERANCE = 96
 export function columnMinHeight(contentHeight: number): number {
   return contentHeight <= COLUMN_FLOOR + COLUMN_TOLERANCE ? contentHeight : COLUMN_FLOOR
 }
+
+/** §4: スクロールの枠が、列の右の端からはみ出す幅（px）。カードとのすきま 8px ＋ 出したままのスクロールバー 8px */
+const GUTTER_WIDTH = 16
+
+/**
+ * §4・F-511: カードの右の端と、スクロールの枠の右の端のあいだ（px）。barWidth はスクロールバーが取っている幅。
+ * 場所を取らないスクロールバー（iPad の Safari など。幅 0）でも、カードの右の端が列の右の端とそろう
+ */
+export function gutterGap(barWidth: number): number {
+  return Math.max(0, GUTTER_WIDTH - barWidth)
+}

@@ -374,7 +374,9 @@ test('F-511・§4: スクロールバーを出したままにし、動きを減�
   const can = 'supports-[selector(::-webkit-scrollbar)]:'
   expect(scroll).toContain(`${can}lg:overflow-y-scroll`)
   expect(scroll).toContain(`${can}lg:-right-4`)
-  expect(scroll).toContain(`${can}lg:pr-2`)
+  // カードとのすきまは、測ったスクロールバーの幅から決める（gutterGap）。測る前は 8px
+  expect(scroll).toContain(`${can}lg:pr-[var(--candidates-gutter,8px)]`)
+  expect(scroll).not.toContain('lg:pr-2')
   expect(scroll.match(/class="([^"]*)"/)?.[1].split(' ')).not.toContain('lg:-right-4')
   // 溝の色は、続きがあると分かってから付ける（最初の描画では付けない）
   expect(scroll).not.toContain('scrollbar-track]:bg-card')

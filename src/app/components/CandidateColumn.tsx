@@ -2,7 +2,7 @@
 
 import { type CSSProperties, type ReactNode, useLayoutEffect, useRef, useState } from 'react'
 import { moreBelowText } from '@/app/texts'
-import { type ScrollHint, columnMinHeight, scrollHint } from '@/domain/view/scrollHint'
+import { type ScrollHint, columnMinHeight, gutterGap, scrollHint } from '@/domain/view/scrollHint'
 
 /** ボタンで 1 画面ぶん送るときに、前の画面と重ねる高さ（px）。下の端のぼかしに隠れていたカードが見える位置まで送る */
 const PAGE_OVERLAP = 96
@@ -15,10 +15,12 @@ const SCROLLBAR_TRACK = 'lg:[&::-webkit-scrollbar-track]:bg-card'
 /**
  * スクロールバーの場所をいつも空け（続きが無い四半期でもカードの幅を変えない）、枠を右へ 16px はみ出させてカードの外に置く
  * （はみ出した 16px ＝ カードとのすきま 8px ＋ スクロールバー 8px。カードの右の端が、ほかの節とそろう）。
+ * すきまは、測ったスクロールバーの幅から決める（gutterGap）。iPad の Safari は、上の書き方ができると答えるのに
+ * スクロールバーが場所を取らないので、8px と決め打ちにするとカードが 8px 右に出る。
  * 出したままにできないブラウザ（Firefox）では、枠を列の幅のままにして、ブラウザのスクロールバーに任せる
  */
 const GUTTER =
-  'lg:overflow-y-auto lg:right-0 supports-[selector(::-webkit-scrollbar)]:lg:overflow-y-scroll supports-[selector(::-webkit-scrollbar)]:lg:-right-4 supports-[selector(::-webkit-scrollbar)]:lg:pr-2'
+  'lg:overflow-y-auto lg:right-0 supports-[selector(::-webkit-scrollbar)]:lg:overflow-y-scroll supports-[selector(::-webkit-scrollbar)]:lg:-right-4 supports-[selector(::-webkit-scrollbar)]:lg:pr-[var(--candidates-gutter,8px)]'
 
 /**
  * §4・F-511 の「あと N 組 ↓」のボタン。Tab では止めない: 下まで送ると消えるので、止めるとキーボードの位置が失われる。
@@ -43,6 +45,7 @@ export function CandidateColumn({ head, children }: { head: ReactNode; children:
   const cardsRef = useRef<HTMLDivElement>(null)
   const [hint, setHint] = useState<ScrollHint>({ below: 0, scrolled: false })
   const [minHeight, setMinHeight] = useState<number | null>(null)
+  const [gutter, setGutter] = useState<number | null>(null)
 
   useLayoutEffect(() => {
     const headEl = headRef.current
@@ -51,6 +54,7 @@ export function CandidateColumn({ head, children }: { head: ReactNode; children:
     if (headEl === null || scroll === null || cards === null) return
     const update = () => {
       setMinHeight(columnMinHeight(Math.ceil(headEl.offsetHeight + cards.offsetHeight)))
+      setGutter(gutterGap(scroll.offsetWidth - scroll.clientWidth))
       setHint(
         scrollHint({
           scrollTop: scroll.scrollTop,
@@ -89,6 +93,7 @@ export function CandidateColumn({ head, children }: { head: ReactNode; children:
           <div
             ref={scrollRef}
             data-scroll="candidates"
+            style={gutter === null ? undefined : ({ '--candidates-gutter': `${gutter}px` } as CSSProperties)}
             className={`lg:absolute lg:inset-y-0 lg:left-0 ${GUTTER} lg:scroll-pb-16 motion-safe:lg:scroll-smooth ${SCROLLBAR}${scrollable ? ` ${SCROLLBAR_TRACK}` : ''}`}
           >
             <div ref={cardsRef} className="space-y-3.5">

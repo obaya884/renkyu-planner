@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { columnMinHeight, scrollHint } from './scrollHint'
+import { columnMinHeight, gutterGap, scrollHint } from './scrollHint'
 
 // 枠の高さ 400、中身 1000。枠の下の端は画面の 500 の位置。カードの下の端は画面の上からの位置
 const frame = { scrollHeight: 1000, clientHeight: 400, viewBottom: 500 }
@@ -32,4 +32,11 @@ test('F-511・§4: 列の高さの下限は 480px。候補の全部が 576px 以
   expect(columnMinHeight(576)).toBe(576)
   expect(columnMinHeight(577)).toBe(480) // それより長ければ 480px にして、列の中でスクロールする
   expect(columnMinHeight(1271)).toBe(480)
+})
+
+test('F-511・§4: カードとスクロールバーの枠の右の端のあいだは、16px からスクロールバーの幅を引いた残り', () => {
+  expect(gutterGap(8)).toBe(8) // 出したままのスクロールバー（Chrome、Mac の Safari）
+  expect(gutterGap(0)).toBe(16) // 場所を取らないスクロールバー（iPad の Safari）。カードの右の端は変わらない
+  expect(gutterGap(15)).toBe(1)
+  expect(gutterGap(17)).toBe(0) // 16px より太くても、負にしない
 })
