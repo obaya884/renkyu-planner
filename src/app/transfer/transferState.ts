@@ -4,7 +4,7 @@ import { type StoredData, parseStored, serializeStored } from '@/domain/storage/
 /** 読み込む前に戻すための記録（D-12）。after は置き換えたあとの記録の serializeStored */
 export type Undo = Readonly<{ before: StoredData; after: string }>
 
-/** §6 の記録の持ち出しの節の状態。節の 1 行と、読み込む前に戻すための記録 */
+/** §6 の記録のバックアップの節の状態。節の 1 行と、読み込む前に戻すための記録 */
 export type TransferState = Readonly<{ note: TransferNote | null; undo: Undo | null }>
 
 /** §6: 節のどのボタンを押しても、この状態に戻す（1 行も「読み込む前に戻す」も消す） */

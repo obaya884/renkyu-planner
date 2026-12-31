@@ -132,7 +132,7 @@ const addSheetInput = (input: Partial<Parameters<typeof addSheetUrlOf>[0]> = {})
   today: '2026-11-16',
   ...input,
 })
-test('F-506・§5.1: 「予定に入れる」が押せない（canSave が false）あいだは null', () => {
+test('F-506・§5.1: 「日程に入れる」が押せない（canSave が false）あいだは null', () => {
   expect(addSheetUrlOf(addSheetInput({ canSave: false }))).toBeNull()
 })
 test('F-506・§5.1: 入れられるときは、最初の日から最後の日までの帯（量は 1 日）', () => {

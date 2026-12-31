@@ -35,7 +35,6 @@ test('成功基準 2: 何も入れずに候補が見え、候補を入れ、付�
   s.setGrant({ grantDay: '05-01', grantDays: 14, entitlementMinutes: null }, '2026-05-01')
   v = view(s)
   expect(v.summary.cards[0]).toMatchObject({ remaining: 14 * 480, planned: 480, unassigned: 13 * 480 })
-  expect(v.summary.fiveDays).toMatchObject({ doneDays: 0, plannedDays: 1, remainingDays: 4 })
 
   // 閉じて開き直しても、同じ内容になる
   const again = createPlannerStore(m, () => 'x'); again.load()

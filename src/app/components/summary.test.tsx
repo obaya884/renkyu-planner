@@ -23,10 +23,12 @@ test('F-211・R-11: 未割り当てが負なら「不足」と絶対値', () => 
   expect(h).toContain(T.short)
   expect(h).toContain('6 時間')
 })
-test('F-404: 年 5 日の取得に届いていなければ 1 行出す', () => {
-  const s = buildSummary({ ...SHEET, entries: SHEET.entries.slice(0, 3) })
-  expect(html(<BalanceCards summary={s} workMinutes={480} onConfirmNewYear={() => {}} />)).toContain('あと 3日')
-  expect(html(<BalanceCards summary={buildSummary(SHEET)} workMinutes={480} onConfirmNewYear={() => {}} />)).not.toContain(T.fiveDaysLabel)
+test('§3.2: 年 5 日の取得に届いていなくても、知らせる行は出さない。3 行目は「予定」と「未定」', () => {
+  const s = buildSummary({ ...SHEET, entries: SHEET.entries.slice(0, 3) }) // 有休の取得済みが 2 日だけ
+  const h = html(<BalanceCards summary={s} workMinutes={480} onConfirmNewYear={() => {}} />)
+  expect(h).not.toContain('年 5 日')
+  expect(h).not.toContain('あと 3日')
+  expect(html(<BalanceCards summary={buildSummary(SHEET)} workMinutes={480} onConfirmNewYear={() => {}} />)).toContain('予定 5 日・未定 4 日と 2 時間')
 })
 test('F-106・§3.3: 付与日が無ければカードを描かない。長めの休暇に補足の 1 行は出さない', () => {
   expect(html(<BalanceCards summary={buildSummary(UNSET)} workMinutes={480} onConfirmNewYear={() => {}} />)).toBe('')
@@ -66,11 +68,10 @@ test('F-102・R-11: 所定労働時間が 7 時間 45 分なら、持ち分も 4
   expect(h).not.toContain(T.short)
 })
 
-test('F-407・§3.2: 知らせの 1 行は、年 5 日の取得の 1 行より上', () => {
+test('F-407・§3.2: 新しい付与年の知らせの 1 行', () => {
   const s = buildSummary({ ...SHEET, entries: SHEET.entries.slice(0, 3), settings: { ...SHEET.settings, grantYears: { '2025-05-01': { grantDays: 14, entitlementMinutes: null } } } })
   const h = html(<BalanceCards summary={s} workMinutes={480} onConfirmNewYear={() => {}} />)
-  expect(h).toContain(T.newGrantYear)
-  expect(h.indexOf(T.newGrantYear)).toBeLessThan(h.indexOf(T.fiveDaysLabel))
+  expect(h).toContain('有休の新しい年が始まりました。付与日数と使える日数を確かめる')
   expect(html(<BalanceCards summary={buildSummary(SHEET)} workMinutes={480} onConfirmNewYear={() => {}} />)).not.toContain(T.newGrantYear)
 })
 
@@ -118,18 +119,16 @@ test('§3.2・F-401: 足した休暇が 3 種類なら、3 行が縦に並び、
   expect(h).not.toContain('overflow-x-auto')
   expect(h.indexOf('休暇あ')).toBeLessThan(h.indexOf('休暇い'))
   expect(h.indexOf('休暇い')).toBeLessThan(h.indexOf('休暇う'))
-  expect(h).toContain('休暇あ　残り 5 日・未割り当て 5 日')
+  expect(h).toContain('休暇あ　残り 5 日・未定 5 日')
 })
 
-test('§3.2・F-404・F-407: 年 5 日の行と新しい付与年の知らせは、有休のカードの要素の中。足した休暇の行はカードの外', () => {
+test('§3.2・F-407: 新しい付与年の知らせは、有休のカードの要素の中。足した休暇の行はカードの外', () => {
   const s = withTypes([extra('a', '休暇あ', 5)], SHEET.entries.slice(0, 3))
   const h = cardsHtml({ ...s, settings: { ...s.settings, grantYears: { '2025-05-01': { grantDays: 14, entitlementMinutes: null } } } })
   const card = paidCard(h)
   expect(card).toContain(T.newGrantYear)
-  expect(card).toContain(T.fiveDaysLabel)
-  expect(card.indexOf(T.newGrantYear)).toBeLessThan(card.indexOf(T.fiveDaysLabel))
   expect(card).not.toContain('休暇あ')
-  expect(h.indexOf('休暇あ')).toBeGreaterThan(h.indexOf(T.fiveDaysLabel))
+  expect(h.indexOf('休暇あ')).toBeGreaterThan(h.indexOf(T.newGrantYear))
 })
 
 test('§3.2・F-211: 足した休暇の未割り当てが負なら「不足」と警告の色', () => {
@@ -146,7 +145,7 @@ test('§3.2: 足した休暇に使える期間があれば行の終わりに添�
   const done = { id: 's1', date: '2026-07-15', leaveTypeId: 'summer', amount: { unit: 'day' }, title: '' } as const
   const summer = extra('summer', '夏季休暇', 1, { start: '07-01', end: '09-30' })
   const left = cardsHtml(withTypes([summer]))
-  expect(left).toContain('夏季休暇　残り 1 日・未割り当て 1 日')
+  expect(left).toContain('夏季休暇　残り 1 日・未定 1 日')
   expect(left).toContain('7〜9月')
   const used = cardsHtml(withTypes([summer], [...SHEET.entries, done]))
   const li = used.slice(used.indexOf('<li'), used.indexOf('</li>'))

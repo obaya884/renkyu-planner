@@ -20,7 +20,7 @@ type Props = {
 const SECTION_BUTTON_CLASS = 'min-h-11 rounded-md border border-line px-3 py-2'
 const BUTTON_CLASS = `${SECTION_BUTTON_CLASS} w-full text-left`
 
-/** §6 の記録の持ち出しの節。状態は持たず、選んだファイルを onPickFile に渡すだけ */
+/** §6 の記録のバックアップの節。状態は持たず、選んだファイルを onPickFile に渡すだけ */
 export function TransferSection({ note, canRestore, onExport, onStartImport, onPickFile, onRestore, onExportIcs, onClear }: Props) {
   const fileInput = useRef<HTMLInputElement>(null)
   return (

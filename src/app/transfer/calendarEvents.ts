@@ -63,7 +63,7 @@ export function entrySheetAddUrlOf(input: Readonly<{
 
 /**
  * F-506・画面定義書 §5.1: 候補から入れるモーダルの「Google カレンダーに追加」の行き先。days は休む日。
- * 「予定に入れる」が押せないあいだ（canSave が false）は null（押せない見た目）。量はいつも 1 日。
+ * 「日程に入れる」が押せないあいだ（canSave が false）は null（押せない見た目）。量はいつも 1 日。
  * 最後の日が今日より前なら null（addCalendarUrlOf）
  */
 export function addSheetUrlOf(input: Readonly<{

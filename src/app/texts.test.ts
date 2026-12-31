@@ -79,9 +79,9 @@ test('§3.7: まとめて取る休暇の休む日は、最初と最後。1 日�
 })
 test('§3.7・F-202・F-209・F-210・F-211: 補足の語句', () => {
   const row = { leaveDays: ['2026-12-28', '2026-12-29'], nextGrantYear: true, unconfirmed: true }
-  expect(candidateNotes(row)).toEqual(['2日使う', '次の付与年から引く', '祝日が未確定'])
+  expect(candidateNotes(row)).toEqual(['2日使う', '次の年の分を使う', '祝日が未確定'])
   expect(candidateNotes({ leaveDays: ['2026-11-20'], nextGrantYear: false, unconfirmed: false })).toEqual([])
-  expect(togetherNotes({ nextGrantYear: true, unconfirmed: false })).toEqual(['次の付与年から引く'])
+  expect(togetherNotes({ nextGrantYear: true, unconfirmed: false })).toEqual(['次の年の分を使う'])
   expect(togetherNotes({ nextGrantYear: false, unconfirmed: true })).toEqual(['祝日が未確定'])
   expect(shortNote({ leaveTypeName: '有休', shortMinutes: 360 }, 480)).toBe('有休が 6 時間足りません')
   expect(shortNote({ leaveTypeName: '有休', shortMinutes: null }, 480)).toBeNull()
@@ -90,13 +90,13 @@ test('§3.7・F-205: 祝日のない月のカードの開く行', () => {
   expect(monthGapLine('2026-12-01', 3, 8)).toBe('12月 金曜か月曜を休むと 3連休（8）')
 })
 
-test('§5.1: 未割り当ての行の見出し。前の付与年は、1 行だけでも「前の付与年」と出す', () => {
-  expect(unassignedLabel('current', 1)).toBe('未割り当て')
-  expect(unassignedLabel('next', 1)).toBe('未割り当て')
-  expect(unassignedLabel('previous', 1)).toBe('前の付与年')
-  expect(unassignedLabel('previous', 2)).toBe('前の付与年')
-  expect(unassignedLabel('current', 2)).toBe('今の付与年')
-  expect(unassignedLabel('next', 2)).toBe('次の付与年')
+test('§5.1・§8.2: 未割り当ての行の見出し。1 行なら「未定」。前の付与年は、1 行だけでも「未定（前の年の分）」と出す', () => {
+  expect(unassignedLabel('current', 1)).toBe('未定')
+  expect(unassignedLabel('next', 1)).toBe('未定')
+  expect(unassignedLabel('previous', 1)).toBe('未定（前の年の分）')
+  expect(unassignedLabel('previous', 2)).toBe('未定（前の年の分）')
+  expect(unassignedLabel('current', 2)).toBe('未定（今の年の分）')
+  expect(unassignedLabel('next', 2)).toBe('未定（次の年の分）')
 })
 
 test('§3.7: もっと多く休む取り方の札は「最長 9連休」', () => {

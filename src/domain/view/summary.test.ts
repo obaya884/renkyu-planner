@@ -8,10 +8,9 @@ test('F-401: 有休のカード。残り 9 日と 2 時間、予定 5 日、未�
   expect(s.state).toBe('set')
   expect(s.cards).toEqual([{ leaveTypeId: 'paid', name: '有休', remaining: 9 * 480 + 120, planned: 5 * 480, unassigned: 4 * 480 + 120, short: false, usable: null, usedUp: false }])
 })
-test('F-404・R-18: シートの記録は取得済み 4 日・予定 5 日で届いているので出さない', () => {
-  expect(buildSummary(SHEET).fiveDays).toBeNull()
-  const few = { ...SHEET, entries: SHEET.entries.slice(0, 3) } // 取得済みの 1 日分が 2 件
-  expect(buildSummary(few).fiveDays).toEqual({ doneDays: 2, plannedDays: 0, remainingDays: 3, warn: false })
+test('§3.2: 年 5 日の取得の知らせは持たない', () => {
+  expect(buildSummary({ ...SHEET, entries: SHEET.entries.slice(0, 3) })).not.toHaveProperty('fiveDays')
+  expect(buildSummary(UNSET)).not.toHaveProperty('fiveDays')
 })
 test('F-403・R-14: 今日からの 4 つの四半期の長めの休暇', () => {
   const s = buildSummary(SHEET)
@@ -26,7 +25,7 @@ test('F-403・R-14: 今日からの 4 つの四半期の長めの休暇', () => 
 })
 test('F-106: 付与日が無ければカードを出さない', () => {
   const s = buildSummary(UNSET)
-  expect(s).toMatchObject({ state: 'unset', cards: [], fiveDays: null })
+  expect(s).toMatchObject({ state: 'unset', cards: [] })
   expect(s.longBreaks.map((c) => c.has)).toEqual([false, false, true, false]) // 2027 年の 5/1〜5/5
 })
 test('F-211: 持ち分を超えると short', () => {

@@ -26,16 +26,25 @@ test('F-605・§3.10: 祝日の 1 行の「くわしく」は、設定画面の�
   expect(h).toContain('祝日は内閣府の公表データです。2027年12月31日まで確定。')
   expect(h).toMatch(/<a[^>]*href="\/settings#holidays"[^>]*>くわしく</)
 })
-test('F-509・§3.12: 記録が消えることの 1 行の「控えを書き出す」は、設定画面の「記録の持ち出し」へ', () => {
+test('F-509・§3.12: 記録が消えることの 1 行の「バックアップを取る」は、設定画面の「記録のバックアップ」へ', () => {
   const h = html(<StorageLossNote />)
   expect(h).toContain('この端末では、しばらく開かないと記録が消えることがあります。')
-  expect(h).toMatch(/<a[^>]*href="\/settings#transfer"[^>]*>控えを書き出す</)
+  expect(h).toMatch(/<a[^>]*href="\/settings#transfer"[^>]*>バックアップを取る</)
 })
 test('F-605・§6: 「祝日について」の節。最終更新の日は出さない', () => {
   const h = html(<HolidayAbout confirmedUntil="2027-12-31" />)
   expect(h).toContain('id="holidays"')
   expect(h).toContain(T.aboutHolidays)
-  expect(h.replace(/<[^>]+>/g, '')).toBe('祝日について祝日は内閣府の公表データです。2027年12月31日まで確定しています。それより先は未確定で、候補が変わることがあります。')
+  expect(h.replace(/<[^>]+>/g, '')).toBe(
+    '祝日について祝日は内閣府の公表データです。2027年12月31日まで確定しています。それより先は未確定で、候補が変わることがあります。' +
+      '出典: 内閣府ウェブサイト「国民の祝日について」（PDL1.0）。「国民の祝日」の CSV（内閣府）を加工して、連休プランナーが作成。',
+  )
+  // §6: 出典の 1 行は補助の文字の色。「PDL1.0」は公共データ利用規約のページへのリンクで、別のタブで開く
+  const license = h.match(/<a[^>]*>PDL1\.0<\/a>/)?.[0] ?? ''
+  expect(license).toContain('href="https://www.digital.go.jp/resources/open_data/public_data_license_v1.0"')
+  expect(license).toContain('target="_blank"')
+  expect(license).toContain('rel="noopener noreferrer"')
+  expect(classesIn(h.match(/<p[^>]*>出典/)?.[0] ?? '')).toEqual(expect.arrayContaining(['text-sub']))
   expect(h).not.toContain('最終更新')
   // §6: ほかの節と同じカードと見出しにする
   expect(classesIn(h.match(/<section[^>]*>/)?.[0] ?? '')).toEqual(expect.arrayContaining(['rounded-xl', 'bg-white']))
@@ -48,7 +57,7 @@ test('F-605・§6: 「祝日について」の節。最終更新の日は出さ�
   expect(link).toContain('rel="noopener noreferrer"')
 })
 
-test('§6: 設定画面の節は、有休、1 日の所定労働時間、カレンダー、会社の休日、休暇の種類の順', () => {
+test('§6: 設定画面の節は、有休、1 日の勤務時間、カレンダー、会社の休日、休暇の種類の順。1 日の勤務時間の節には説明を 1 行出す', () => {
   const noop = () => {}
   const h = html(
     <SettingsSections
@@ -72,7 +81,8 @@ test('§6: 設定画面の節は、有休、1 日の所定労働時間、カレ�
   )
   const headings = [...h.matchAll(/<h2[^>]*>([^<]*)<\/h2>/g)].map((m) => m[1])
   expect(headings).toEqual([T.paidSection, T.workMinutesLabel, T.calendarLabel, T.companyHolidaySection, T.leaveTypeSection])
-  // §6: 会社の休日と休暇の種類は、見出しのすぐ下に説明を 1 行出す
+  // §6: 1 日の勤務時間、会社の休日、休暇の種類は、見出しのすぐ下に説明を 1 行出す
+  expect(h).toMatch(/<h2[^>]*>1 日の勤務時間<\/h2><p[^>]*>休憩を除いた、1 日に働く時間。時間単位の休みを日数に直すのに使います<\/p>/)
   expect(h).toMatch(/<h2[^>]*>会社の休日<\/h2><p[^>]*>会社が決めた、全員が休む日。年末年始の休業など<\/p>/)
   expect(h).toMatch(/<h2[^>]*>休暇の種類<\/h2><p[^>]*>日数が決まっていて、休む日を自分で選ぶ休暇。夏季休暇など<\/p>/)
   // §6: 節は 1 つずつ白いカード（角丸 12px）で囲む。見出しは 16px・太字・文字の色（小さい文字と補助の色にしない）
@@ -116,7 +126,7 @@ test('§6: 付与年の行の文', () => {
 test('F-405・§6: 過ぎた付与年は <details> に入り、押せない', () => {
   const settings = { ...SHEET.settings, grantYears: { '2025-05-01': { grantDays: 12, entitlementMinutes: null }, '2026-05-01': { grantDays: 14, entitlementMinutes: null } } }
   const h = html(<GrantSection view={buildGrantSection({ ...SHEET, settings })} workMinutes={480} onOpen={() => {}} onFirst={() => {}} onChangeDay={() => {}} />)
-  expect(h).toMatch(/<details>.*過ぎた付与年を見る.*2025\/5\/1〜2026\/4\/30.*付与 12日・使える日数 12 日.*<\/details>/)
+  expect(h).toMatch(/<details>.*過ぎた年を見る.*2025\/5\/1〜2026\/4\/30.*付与 12日・使える日数 12 日.*<\/details>/)
   expect(h.match(/<button/g)).toHaveLength(3) // 付与日の行、今の付与年、次の付与年
 })
 test('§5.3・§6: 付与日の行は押せる', () => {

@@ -103,7 +103,7 @@ test('F-205・§3.7: 祝日のない月は、組のカードの下に「祝日�
   expect(rowOf(h, '12/4(金) を休む')).toMatch(/<b[^>]*>3連休<\/b>/)
   expect(h.indexOf('12月 金曜か月曜を休むと')).toBeLessThan(h.indexOf('>12/4(金) を休む<')) // 開く行の中
 })
-test('F-209・F-211・§3.7: 補足は並びの下。次の付与年から引く・足りない', () => {
+test('F-209・F-211・§3.7: 補足は並びの下。次の年の分を使う・足りない', () => {
   expect(candidateList(q2)).toContain(T.nextGrantYear)
   const tight = { ...SHEET, settings: { ...SHEET.settings, grantYears: { '2026-05-01': { grantDays: 10, entitlementMinutes: null } } } }
   const [t4] = buildQuarterViews(tight, qs)
@@ -177,7 +177,7 @@ test('§3.6: 付与日の 1 行。入力済みなら有休の日数を出す', (
   const entered = { ...SHEET, settings: { ...SHEET.settings, grantYears: { ...SHEET.settings.grantYears, '2027-05-01': { grantDays: 16, entitlementMinutes: null } } } }
   const [, , e2] = buildQuarterViews(entered, qs)
   const h = html(<QuarterSection view={e2} {...props} />)
-  expect(h).toContain('5/1 から次の付与年（有休 16日）')
+  expect(h).toContain('5/1 から次の年の分（有休 16日）')
   expect(h).not.toContain(T.enterGrant)
 })
 test('F-507・§3.4: タブ。年と月の 2 行。並びを動かすボタンは置かない', () => {
@@ -220,7 +220,7 @@ test('§3.4: 持ち分の 1 行は不足のとき警告の色', () => {
   expect(html(<StickySummary summary={buildSummary(SHEET)} workMinutes={480} />)).not.toContain('text-warn-ink')
 })
 test('F-401: 持ち分の 1 行は有休だけ。不足なら不足と出す。設定なしは出さない', () => {
-  expect(html(<StickySummary summary={buildSummary(SHEET)} workMinutes={480} />)).toContain('有休 残り 9 日と 2 時間・未割り当て 4 日と 2 時間')
+  expect(html(<StickySummary summary={buildSummary(SHEET)} workMinutes={480} />)).toContain('有休 残り 9 日と 2 時間・未定 4 日と 2 時間')
   const s = buildSummary({ ...SHEET, settings: { ...SHEET.settings, grantYears: { '2026-05-01': { grantDays: 9, entitlementMinutes: null } } } })
   expect(html(<StickySummary summary={s} workMinutes={480} />)).toContain('不足 6 時間')
   expect(html(<StickySummary summary={buildSummary(UNSET)} workMinutes={480} />)).toBe('')

@@ -19,7 +19,11 @@ test('F-206: 日程に入れるモーダル。休む日・連休・引く休暇�
   expect(h).toContain('有休')
   expect(h).toContain('4 日と 2 時間')
   expect(h).toContain('3 日と 2 時間')
-  expect(h).toContain(T.submitAdd)
+  // §8.2: 欄の名前は「使う休暇」「名前（任意）」、保存のボタンは「日程に入れる」
+  expect(h).toContain('使う休暇')
+  expect(h).toContain('名前（任意）')
+  expect(h).toMatch(/<button[^>]*>日程に入れる<\/button>/)
+  expect(h).not.toContain('予定に入れる')
 })
 test('Review Focus 2・F-209: 付与日をまたぐと、未割り当てを付与年ごとに 2 行出す', () => {
   const h = html(<AddSheetBody input={SHEET} leaveDays={['2027-04-28', '2027-05-06']} onSubmit={noop} onClose={noop} />)
@@ -117,10 +121,10 @@ test('R-17・F-306: 休む日が会社の休日と重なったら、理由を出
   const input = { ...SHEET, settings: { ...SHEET.settings, companyHolidays: [...SHEET.settings.companyHolidays, { kind: 'once', start: '2026-11-20', end: '2026-11-20' } as const] } }
   const h = html(<AddSheetBody input={input} leaveDays={['2026-11-20']} onSubmit={noop} onClose={noop} />)
   expect(h).toContain('この日は休みの日です。休みの日には入れられません')
-  expect(h).toMatch(/<button[^>]*disabled=""[^>]*>予定に入れる/)
+  expect(h).toMatch(/<button[^>]*disabled=""[^>]*>日程に入れる/)
   expect(h.split('この日は休みの日です').length).toBe(2) // 同じ理由は 1 回だけ
   const ok = html(<AddSheetBody input={SHEET} leaveDays={['2026-11-20']} onSubmit={noop} onClose={noop} />)
-  expect(ok).not.toMatch(/<button[^>]*disabled=""[^>]*>予定に入れる/)
+  expect(ok).not.toMatch(/<button[^>]*disabled=""[^>]*>日程に入れる/)
 })
 test('F-206: 引く休暇に残りを添える。付与日をまたぐときと付与日が未設定のときは名前だけ', () => {
   expect(html(<AddSheetBody input={SHEET} leaveDays={['2026-11-20']} onSubmit={noop} onClose={noop} />)).toContain('残り 9 日と 2 時間')
@@ -185,7 +189,7 @@ test('F-208・§5.1: 引く休暇の初期値は、使える期間に入り、�
   const h = html(<AddSheetBody input={input} leaveDays={['2027-09-24']} onSubmit={noop} onClose={noop} />)
   expect(h).toMatch(/<option value="summer" selected="">/)
   expect(h).toContain('夏季休暇（残り 1 日）')
-  expect(h).toContain('未割り当て 1 日 → 0 日')
+  expect(h).toContain('未定 1 日 → 0 日')
   const two = html(<AddSheetBody input={input} leaveDays={['2027-09-21', '2027-09-22']} onSubmit={noop} onClose={noop} />)
   expect(two).toMatch(/<option value="paid" selected="">/)
 })
@@ -196,7 +200,7 @@ test('F-212・§3.7・§5.1: まとめて取る休暇の候補から開くと、
   const days = ['2027-01-04', '2027-01-05', '2027-01-06', '2027-01-07', '2027-01-08']
   const h = html(<AddSheetBody input={input} leaveDays={days} initialLeaveTypeId="free" onSubmit={noop} onClose={noop} />)
   expect(h).toContain('<option value="free" selected="">フリーバカンス（残り 5 日）</option>')
-  expect(h).toContain('未割り当て 5 日 → 0 日') // 2027 年の付与年。持ち分 2400 分、日程なし
+  expect(h).toContain('未定 5 日 → 0 日') // 2027 年の付与年。持ち分 2400 分、日程なし
   expect(h).toContain('12/26〜1/11 の 17連休')
   const plain = html(<AddSheetBody input={input} leaveDays={days} onSubmit={noop} onClose={noop} />)
   expect(plain).toContain('<option value="paid" selected="">有休（残り 9 日と 2 時間）</option>') // 4440 分
@@ -219,7 +223,7 @@ test('F-307・F-306・§5.2: 期間で足すときの行。足す日、知らせ
   const h = html(<EntryRangeLines preview={previewRange(SHEET, '2026-12-28', '2027-01-04', 'paid')} workMinutes={480} lastAddable="2027-09-30" />)
   expect(h).toContain('12/28(月)・12/29(火)・1/4(月) の 3日ぶんを足します')
   expect(h).toContain(T.overOneDay)
-  expect(h).toContain('未割り当て 4 日と 2 時間 → 1 日と 2 時間')
+  expect(h).toContain('未定 4 日と 2 時間 → 1 日と 2 時間')
   expect(h).not.toContain('連休')
   const big = html(<EntryRangeLines preview={previewRange(SHEET, '2026-12-21', '2027-01-08', 'paid')} workMinutes={480} lastAddable="2027-09-30" />)
   expect(big).toContain('不足 7 日と 6 時間') // 12 日 = 5760 分。2040 − 5760 = −3720 分
@@ -229,17 +233,17 @@ test('F-307・F-306・§5.2: 期間で足すときの行。足す日、知らせ
   expect(html(<EntryRangeLines preview={previewRange(SHEET, '2026-11-24', '2026-11-19', 'paid')} workMinutes={480} lastAddable="2027-09-30" />)).toContain(errorText('endBeforeStart'))
 })
 
-test('F-307・§5.1: 期間が過ぎた付与年にかかると、その行は「前の付与年」、今日が入る付与年の行は「今の付与年」', () => {
+test('F-307・§5.1: 期間が過ぎた付与年にかかると、その行は「未定（前の年の分）」、今日が入る付与年の行は「未定（今の年の分）」', () => {
   // 今日 2026-11-15、付与日 05-01。2026-04-27〜2026-05-08 の営業日 6 日のうち、4/27・4/28・4/30 が 2025-05-01 の付与年、
   // 5/1・5/7・5/8 が 2026-05-01 の付与年。前: 0 → 0 − 3 日 = 不足 3 日。今: 2040 分（4 日と 2 時間）→ 2040 − 1440 = 600 分（1 日と 2 時間）
   const h = html(<EntryRangeLines preview={previewRange(SHEET, '2026-04-27', '2026-05-08', 'paid')} workMinutes={480} lastAddable="2027-09-30" />)
-  expect(h).toContain(`${T.previousGrantYearLabel} 0 日 → ${T.short} 3 日`)
-  expect(h).toContain(`${T.thisGrantYear} 4 日と 2 時間 → 1 日と 2 時間`)
+  expect(h).toContain('未定（前の年の分） 0 日 → 不足 3 日')
+  expect(h).toContain('未定（今の年の分） 4 日と 2 時間 → 1 日と 2 時間')
   expect(h).not.toContain(T.nextGrantYearLabel)
 })
-test('§5.1: 未割り当ての行は 1 つの部品で描く。1 行なら「未割り当て」、2 行なら付与年の見出し', () => {
+test('§5.1: 未割り当ての行は 1 つの部品で描く。1 行なら「未定」、2 行なら付与年ごとの見出し', () => {
   const one = html(<UnassignedLines deltas={[{ grantYearStart: '2026-05-01', before: 2040, after: 1560, position: 'current' }]} workMinutes={480} />)
-  expect(one).toContain(`${T.unassigned} 4 日と 2 時間 → 3 日と 2 時間`)
+  expect(one).toContain('未定 4 日と 2 時間 → 3 日と 2 時間')
   const two = html(
     <UnassignedLines
       deltas={[
@@ -249,8 +253,8 @@ test('§5.1: 未割り当ての行は 1 つの部品で描く。1 行なら「�
       workMinutes={480}
     />,
   )
-  expect(two).toContain(`${T.thisGrantYear} 4 日と 2 時間 → 3 日と 2 時間`)
-  expect(two).toContain(`${T.nextGrantYearLabel} 1 日 → ${T.short} 1 日`)
+  expect(two).toContain('未定（今の年の分） 4 日と 2 時間 → 3 日と 2 時間')
+  expect(two).toContain('未定（次の年の分） 1 日 → 不足 1 日')
   expect(two).toContain('text-warn-ink')
 })
 
@@ -265,7 +269,7 @@ test('D-10: M-1 も、予定の名前は 100 文字まで。日程が上限の�
   const h = html(<AddSheetBody input={{ ...SHEET, entries: MANY }} leaveDays={['2026-11-16']} onSubmit={noop} onClose={noop} />)
   expect(h).toContain('maxLength="100"')
   expect(h).toContain('日程は 5,000件までです。古い日程を消してから足してください')
-  expect(h).toMatch(/<button[^>]*disabled=""[^>]*>予定に入れる/)
+  expect(h).toMatch(/<button[^>]*disabled=""[^>]*>日程に入れる/)
 })
 
 test('F-506・§5.2: 直すときは、これからの予定にだけ「Google カレンダーに追加」を出し、別のタブで開く', () => {
@@ -357,10 +361,10 @@ test('F-506・§5.1: 最後の日が今日より前なら、リンクは消さ�
   expect(tag).not.toContain('href')
   expect(tag).not.toContain('tabindex')
 })
-test('F-506・§5.1: 「予定に入れる」が押せないあいだ（会社の休日と重なる）は、リンクも押せない見た目', () => {
+test('F-506・§5.1: 「日程に入れる」が押せないあいだ（会社の休日と重なる）は、リンクも押せない見た目', () => {
   const input = { ...SHEET, settings: { ...SHEET.settings, companyHolidays: [...SHEET.settings.companyHolidays, { kind: 'once', start: '2026-11-20', end: '2026-11-20' } as const] } }
   const h = html(<AddSheetBody input={input} leaveDays={['2026-11-20']} onSubmit={noop} onClose={noop} />)
-  expect(h).toMatch(/<button[^>]*disabled=""[^>]*>予定に入れる/)
+  expect(h).toMatch(/<button[^>]*disabled=""[^>]*>日程に入れる/)
   const tag = linkTag(h)!
   expect(tag).toContain('aria-disabled="true"')
   expect(tag).not.toContain('href')

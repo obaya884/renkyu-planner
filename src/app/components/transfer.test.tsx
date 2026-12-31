@@ -10,9 +10,10 @@ const html = (el: React.ReactElement) => renderToStaticMarkup(el)
 const section = (p: Partial<React.ComponentProps<typeof TransferSection>> = {}) =>
   html(<TransferSection note={null} canRestore={false} onExport={noop} onStartImport={noop} onPickFile={noop} onRestore={noop} onExportIcs={noop} onClear={noop} {...p} />)
 
-test('F-505・F-506・§6: 記録の持ち出しの節。4 つのボタンと、保存先の説明', () => {
+test('F-505・F-506・§6: 記録のバックアップの節。4 つのボタンと、保存先の説明', () => {
   const h = section()
-  expect(h).toContain(T.transferSection)
+  expect(h).toContain('>記録のバックアップ</h2>')
+  expect(h).toContain('>カレンダー用に書き出す（.ics）</button>')
   const at = (s: string) => h.indexOf(s)
   expect(at(T.exportFile)).toBeLessThan(at(T.importFile))
   expect(at(T.importFile)).toBeLessThan(at(T.exportIcs))

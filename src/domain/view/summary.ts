@@ -1,6 +1,5 @@
 import { isShort } from '../leave/amount'
 import { balanceOf, grantYearOfType } from '../leave/balance'
-import { type FiveDayStatus, fiveDayStatus } from '../leave/fiveDays'
 import { LONG_BREAK_DAYS, type Quarter, longBreakOf, planningQuarters } from '../quarters/quarters'
 import { PAID_LEAVE_TYPE_ID } from '../types'
 import type { IsoDate, MonthDay } from '../shared/date'
@@ -28,7 +27,6 @@ export type SummaryView = Readonly<{
   paid: BalanceCard | null
   /** §3.2: 足した休暇の 1 行ずつ。並びは設定画面と同じ */
   extras: readonly BalanceCard[]
-  fiveDays: FiveDayStatus | null
   longBreaks: readonly LongBreakChip[]
   /** §3.3: 見出しの「5連休以上」の日数（R-14） */
   longBreakDays: number
@@ -36,14 +34,14 @@ export type SummaryView = Readonly<{
   newGrantYearStart: IsoDate | null
 }>
 
-/** 主な画面の上の部分（持ち分・年 5 日の取得・長めの休暇）の組み立て */
+/** 主な画面の上の部分（持ち分・長めの休暇）の組み立て */
 export function buildSummary(input: PlannerInput): SummaryView {
   const { settings, entries, today } = input
   const grantYear = currentGrantYear(input)
   const cal = restCalendarOf(input)
   const longBreaks = planningQuarters(today).map((quarter) => ({ quarter, has: longBreakOf(cal, quarter) !== null }))
 
-  if (grantYear === null) return { state: 'unset', cards: [], paid: null, extras: [], fiveDays: null, longBreaks, longBreakDays: LONG_BREAK_DAYS, newGrantYearStart: null }
+  if (grantYear === null) return { state: 'unset', cards: [], paid: null, extras: [], longBreaks, longBreakDays: LONG_BREAK_DAYS, newGrantYearStart: null }
 
   const cards: BalanceCard[] = []
   for (const type of settings.leaveTypes) {
@@ -64,9 +62,7 @@ export function buildSummary(input: PlannerInput): SummaryView {
       usedUp: type.usable !== null && b.remaining <= 0 && !isShort(b.unassigned),
     })
   }
-  const five = fiveDayStatus({ settings, entries, grantYearStart: grantYear.start, today })
-  const fiveDays = five !== null && five.remainingDays > 0 ? five : null
   const keys = Object.keys(settings.grantYears)
   const newGrantYearStart = !keys.includes(grantYear.start) && keys.some((k) => k < grantYear.start) ? grantYear.start : null
-  return { state: 'set', cards, paid: cards.find((c) => c.leaveTypeId === PAID_LEAVE_TYPE_ID) ?? null, extras: cards.filter((c) => c.leaveTypeId !== PAID_LEAVE_TYPE_ID), fiveDays, longBreaks, longBreakDays: LONG_BREAK_DAYS, newGrantYearStart }
+  return { state: 'set', cards, paid: cards.find((c) => c.leaveTypeId === PAID_LEAVE_TYPE_ID) ?? null, extras: cards.filter((c) => c.leaveTypeId !== PAID_LEAVE_TYPE_ID), longBreaks, longBreakDays: LONG_BREAK_DAYS, newGrantYearStart }
 }

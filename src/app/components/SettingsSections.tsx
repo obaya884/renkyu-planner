@@ -38,6 +38,7 @@ export function SettingsSections(p: Props) {
       </section>
       <section className={SECTION_CLASS}>
         <h2 className={SECTION_HEADING_CLASS}>{T.workMinutesLabel}</h2>
+        <p className="text-sm text-sub">{T.workMinutesHint}</p>
         <WorkMinutesRow workMinutes={p.workMinutes} onChange={p.onChangeWorkMinutes} />
       </section>
       <section className={SECTION_CLASS}>

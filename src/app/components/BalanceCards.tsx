@@ -1,4 +1,4 @@
-import { T, balanceDetail, extraLeaveLine, fiveDaysText, formatAmount, remainingLabel, usablePeriod } from '@/app/texts'
+import { T, balanceDetail, extraLeaveLine, formatAmount, remainingLabel, usablePeriod } from '@/app/texts'
 import type { IsoDate } from '@/domain/shared/date'
 import type { BalanceCard, SummaryView } from '@/domain/view/summary'
 
@@ -11,7 +11,7 @@ function ExtraLine({ card, workMinutes }: { card: BalanceCard; workMinutes: numb
   )
 }
 
-/** §3.2。付与日が無ければ何も描かない（F-106）。有休は 1 枚のカード（年 5 日の行と新しい付与年の知らせを含む）、足した休暇は 1 行ずつ。不足は警告の色で出す */
+/** §3.2。付与日が無ければ何も描かない（F-106）。有休は 1 枚のカード（新しい付与年の知らせを含む）、足した休暇は 1 行ずつ。不足は警告の色で出す */
 export function BalanceCards({
   summary,
   workMinutes,
@@ -22,7 +22,6 @@ export function BalanceCards({
   onConfirmNewYear: (grantYearStart: IsoDate) => void
 }) {
   if (summary.state === 'unset') return null
-  const { fiveDays } = summary
   const { paid, extras } = summary
   return (
     <div>
@@ -43,11 +42,6 @@ export function BalanceCards({
             >
               {T.newGrantYear}
             </button>
-          )}
-          {fiveDays !== null && (
-            <p className={`mt-1 text-sm ${fiveDays.warn ? 'text-warn-ink' : 'text-sub'}`}>
-              {fiveDaysText(fiveDays.remainingDays, fiveDays.doneDays, fiveDays.plannedDays)}
-            </p>
           )}
         </div>
       )}
