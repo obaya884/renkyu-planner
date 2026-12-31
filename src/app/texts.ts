@@ -160,6 +160,10 @@ export const T = {
   clearHint: '消す前にファイルに書き出しておけば、あとで読み込んで戻せます',
   clearSubmit: '消す',
   transferNote: '記録は、このブラウザの中にだけ保存しています。運営には送られません。機種を変えるときや、ほかの端末で使うときは、ファイルに書き出して読み込んでください。',
+  // F-509。§6 と §3.12。文は仮
+  transferLossNote: 'iPhone・iPad と Mac の Safari では、しばらく開かないと、ブラウザが記録を消すことがあります。ファイルに書き出しておくと、読み込んで戻せます。',
+  storageLossNote: 'この端末では、しばらく開かないと記録が消えることがあります。',
+  storageLossGo: '控えを書き出す',
   importTitle: 'ファイルを読み込む',
   importConfirm: 'いまの記録は置き換わります',
   importSubmit: '置き換える',

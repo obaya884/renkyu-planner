@@ -70,12 +70,13 @@ export function SettingsScreen({ holidays }: { holidays: HolidayData }) {
     return settle
   }, [])
 
-  // 記録を読み終えると上の節の高さが増える。#holidays で開いたときは、描き終えたあとに 1 回だけ動かす
+  // 記録を読み終えると上の節の高さが増える。#holidays か #transfer で開いたときは、描き終えたあとに 1 回だけ動かす
   const scrolled = useRef(false)
   useEffect(() => {
     if (!shown || scrolled.current) return
     scrolled.current = true
-    if (window.location.hash === '#holidays') document.getElementById('holidays')?.scrollIntoView({ block: 'start' })
+    const id = window.location.hash.slice(1)
+    if (id === 'holidays' || id === 'transfer') document.getElementById(id)?.scrollIntoView({ block: 'start' })
   }, [shown])
 
   if (!shown) return null

@@ -19,6 +19,9 @@ test('F-505・F-506・§6: 記録の持ち出しの節。4 つのボタンと、
   expect(at(T.exportIcs)).toBeLessThan(at(T.clearAll))
   expect(h).toContain('type="file"')
   expect(h).toContain('記録は、このブラウザの中にだけ保存しています。運営には送られません。機種を変えるときや、ほかの端末で使うときは、ファイルに書き出して読み込んでください。')
+  // F-509・§6: 消えることがある旨は、どの端末でも出す。主な画面の 1 行から、この節まで動かせる
+  expect(h).toContain('id="transfer"')
+  expect(h).toContain('iPhone・iPad と Mac の Safari では、しばらく開かないと、ブラウザが記録を消すことがあります。ファイルに書き出しておくと、読み込んで戻せます。')
   expect(h).not.toContain(T.restoreImport)
 })
 test('F-505・§6・§8.3: 読み込んだあとの 1 行と「読み込む前に戻す」、読めないファイルの 1 行', () => {

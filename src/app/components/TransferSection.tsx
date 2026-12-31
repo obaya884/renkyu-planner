@@ -22,7 +22,7 @@ const BUTTON_CLASS = `${SECONDARY_BUTTON_CLASS} w-full text-left`
 export function TransferSection({ note, canRestore, onExport, onStartImport, onPickFile, onRestore, onExportIcs, onClear }: Props) {
   const fileInput = useRef<HTMLInputElement>(null)
   return (
-    <section className="space-y-2">
+    <section id="transfer" className="space-y-2">
       <h2 className="text-sm font-bold text-sub">{T.transferSection}</h2>
       <div className="space-y-2">
         <button type="button" onClick={onExport} className={BUTTON_CLASS}>
@@ -67,6 +67,7 @@ export function TransferSection({ note, canRestore, onExport, onStartImport, onP
         </button>
       )}
       <p className="text-sm text-sub">{T.transferNote}</p>
+      <p className="text-sm text-sub">{T.transferLossNote}</p>
     </section>
   )
 }

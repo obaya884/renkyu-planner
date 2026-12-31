@@ -12,6 +12,7 @@ import { LeaveTypeSection } from './LeaveTypeSection'
 import { LeaveTypeSheetBody } from './LeaveTypeSheet'
 import { SettingsSections } from './SettingsSections'
 import { HolidayNote } from './StaticCandidates'
+import { StorageLossNote } from './StorageLossNote'
 import { WeekStartRow } from './WeekStartRow'
 import { WorkMinutesRow } from './WorkMinutesRow'
 
@@ -24,6 +25,11 @@ test('F-605・§3.10: 祝日の 1 行の「くわしく」は、設定画面の�
   const h = html(<HolidayNote confirmedUntil="2027-12-31" />)
   expect(h).toContain('祝日は内閣府の公表データです。2027年12月31日まで確定。')
   expect(h).toMatch(/<a[^>]*href="\/settings#holidays"[^>]*>くわしく</)
+})
+test('F-509・§3.12: 記録が消えることの 1 行の「控えを書き出す」は、設定画面の「記録の持ち出し」へ', () => {
+  const h = html(<StorageLossNote />)
+  expect(h).toContain('この端末では、しばらく開かないと記録が消えることがあります。')
+  expect(h).toMatch(/<a[^>]*href="\/settings#transfer"[^>]*>控えを書き出す</)
 })
 test('F-605・§6: 「祝日について」の節。最終更新の日は出さない', () => {
   const h = html(<HolidayAbout confirmedUntil="2027-12-31" />)

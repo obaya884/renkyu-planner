@@ -12,10 +12,12 @@ import { QuarterSection } from '@/app/components/QuarterSection'
 import { QuarterTabs } from '@/app/components/QuarterTabs'
 import { BELOW_SUMMARY_TOP, StickySummary } from '@/app/components/StickySummary'
 import { HolidayNote } from '@/app/components/StaticCandidates'
+import { StorageLossNote } from '@/app/components/StorageLossNote'
 import { defaultDayFor } from '@/domain/view/defaultDay'
 import { APP_DESCRIPTION } from '@/app/site'
 import { T } from '@/app/texts'
 import { plannerStore, usePlanner } from '@/app/store/usePlanner'
+import { useIosBrowser } from '@/app/store/useIosBrowser'
 import { useToday } from '@/app/store/useToday'
 import type { HolidayData } from '@/domain/holidays/importCsv'
 import type { IsoDate } from '@/domain/shared/date'
@@ -23,6 +25,7 @@ import { type Quarter, canGoBack as canGoBackFrom, quartersBetween } from '@/dom
 import { calendarUrlOf } from '@/app/transfer/calendarEvents'
 import { currentGrantYear } from '@/domain/view/input'
 import { buildQuarterViews } from '@/domain/view/quarterView'
+import { showsLossNotice } from '@/domain/view/lossNotice'
 import { buildSummary } from '@/domain/view/summary'
 
 /** 開いているモーダル（1 つだけ）。entry の id が null なら「日を足す」で、その初期の日付を持つ */
@@ -39,6 +42,7 @@ type OpenSheet =
  */
 export function Planner({ holidays, children }: { holidays: HolidayData; children: React.ReactNode }) {
   const { ready, data, canSave, unreadable } = usePlanner()
+  const iosBrowser = useIosBrowser()
   const today = useToday()
   // 「‹ 前」で 1 減らし、「次 ›」で 1 増やす（0 以下）。selected が null なら、いちばん左の四半期を開く
   const [shift, setShift] = useState(0)
@@ -153,6 +157,7 @@ export function Planner({ holidays, children }: { holidays: HolidayData; childre
           </div>
         ))}
       </div>
+      {showsLossNotice({ iosBrowser, canSave: canSave && !unreadable, data }) && <StorageLossNote />}
       <div className="flex items-center justify-between gap-3">
         <HolidayNote confirmedUntil={holidays.confirmedUntil} />
         {canGoBack && (
