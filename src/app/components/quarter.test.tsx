@@ -323,3 +323,9 @@ test('§4: 張り付く持ち分の 1 行は、本文と同じ幅（最大 1200p
   expect(line).toContain('max-w-[1200px]')
   expect(line).not.toContain('max-w-[960px]')
 })
+test('§3.6: 3 つの月は上の端をそろえて並べ、月の高さを引き伸ばさない（週と週のあいだをどの月でも同じにする）', () => {
+  const props = { workMinutes: 480, onAdd: noop, onAddTogether: noop, onOpen: noop, onAddDay: noop, onEnterGrant: noop }
+  const months = html(<QuarterSection view={q4} {...props} />).match(/<div class="([^"]*)"><table/)?.[1] ?? ''
+  expect(months).toContain('grid-cols-3')
+  expect(months).toContain('items-start')
+})

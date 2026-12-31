@@ -57,7 +57,7 @@ export function QuarterSection({ view, workMinutes, onAdd, onAddTogether, onOpen
             <span className={`ml-2 whitespace-nowrap rounded-full px-2 ${BADGE_CLASS[longBreakStatus]}`}>{longBreakBadgeText(longBreakStatus)}</span>
             {longBreak !== null && ` ${longBreakPeriod(longBreak)}`}
           </p>
-          <div className="grid grid-cols-3 gap-2">
+          <div className="grid grid-cols-3 items-start gap-2">
             {months.map((m) => (
               <MonthCalendar key={m.month} month={m} />
             ))}
