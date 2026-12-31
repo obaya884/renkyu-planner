@@ -5,6 +5,7 @@ import { SHEET, UNSET } from '@/domain/view/fixture'
 import { buildQuarterViews } from '@/domain/view/quarterView'
 import { buildSummary } from '@/domain/view/summary'
 import { T } from '@/app/texts'
+import { MoreBelowButton } from './CandidateColumn'
 import { CandidateList } from './CandidateList'
 import { EntryList } from './EntryList'
 import { MonthCalendar } from './MonthCalendar'
@@ -359,8 +360,8 @@ test('F-511・§4: PC では候補の列を左の列の高さに合わせ、カ�
   expect(h.indexOf(`>${T.candidates}</h3>`)).toBeLessThan(at)
   expect(h.indexOf('data-legend="candidates"')).toBeLessThan(at)
   expect(h.indexOf('<h4')).toBeGreaterThan(at)
-  // 列の高さは 480px を下回らない。候補の全部がそれより短いときは、候補の高さまで
-  expect(h).toContain('lg:min-h-[min(480px,var(--candidates-height,480px))]')
+  // 列の高さは 480px を下回らない。測ったあとは、計算した高さ（columnMinHeight）を当てる
+  expect(h).toContain('lg:min-h-[var(--candidates-min-height,480px)]')
   // スマホでは今までどおり縦に流す（当てるクラスは全部 lg: 付き）
   expect(scroll.match(/class="([^"]*)"/)?.[1].split(' ').filter((c) => !c.includes('lg:'))).toEqual([])
 })
@@ -369,6 +370,14 @@ test('F-511・§4: スクロールバーを出したままにし、動きを減�
   const scroll = html(<QuarterSection view={q4} {...props} />).match(/<div[^>]*data-scroll="candidates"[^>]*>/)?.[0] ?? ''
   expect(scroll).toContain('lg:[&amp;::-webkit-scrollbar]:w-2')
   expect(scroll).toContain('lg:[&amp;::-webkit-scrollbar-thumb]:bg-scroll-thumb')
+  // スクロールバーの場所（8px）をいつも空け、カードの外に置く。続きが無い四半期でもカードの幅が変わらない。この出し方ができるブラウザにだけ当てる
+  const can = 'supports-[selector(::-webkit-scrollbar)]:'
+  expect(scroll).toContain(`${can}lg:overflow-y-scroll`)
+  expect(scroll).toContain(`${can}lg:-right-4`)
+  expect(scroll).toContain(`${can}lg:pr-2`)
+  expect(scroll.match(/class="([^"]*)"/)?.[1].split(' ')).not.toContain('lg:-right-4')
+  // 溝の色は、続きがあると分かってから付ける（最初の描画では付けない）
+  expect(scroll).not.toContain('scrollbar-track]:bg-card')
   expect(scroll).toContain('motion-safe:lg:scroll-smooth')
 })
 test('F-511・§4: 最初の描画では、「あと N 組 ↓」のボタンと上の影を出さない（測ってから出す）', () => {
@@ -384,4 +393,16 @@ test('§4: 候補が無い四半期と、過ぎた四半期の節には、スク
   const [past] = buildQuarterViews(SHEET, planningQuarters('2026-11-15', -1))
   expect(past.past).toBe(true)
   expect(html(<QuarterSection view={past} {...props} />)).not.toContain('data-scroll="candidates"')
+})
+
+test('F-511・§4: 「あと 4 組 ↓」のボタン。Tab では止まらない（下まで送ると消えるので。キーボードでは、中の「入れる」をたどれば列が送られる）', () => {
+  const h = html(<MoreBelowButton count={4} onClick={noop} />)
+  expect(text(h)).toBe('あと 4 組 ↓')
+  expect(h).toMatch(/<button[^>]*type="button"/)
+  expect(h).toMatch(/<button[^>]*tabindex="-1"/)
+})
+test('F-511・§4: キーボードで列の中をたどるとき、下の端のぼかし（64px）に隠れない位置まで送る', () => {
+  const props = { workMinutes: 480, onAdd: noop, onAddTogether: noop, onOpen: noop, onAddDay: noop, onEnterGrant: noop }
+  const scroll = html(<QuarterSection view={q4} {...props} />).match(/<div[^>]*data-scroll="candidates"[^>]*>/)?.[0] ?? ''
+  expect(scroll).toContain('lg:scroll-pb-16')
 })

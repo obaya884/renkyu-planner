@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { scrollHint } from './scrollHint'
+import { columnMinHeight, scrollHint } from './scrollHint'
 
 // 枠の高さ 400、中身 1000。枠の下の端は画面の 500 の位置。カードの下の端は画面の上からの位置
 const frame = { scrollHeight: 1000, clientHeight: 400, viewBottom: 500 }
@@ -23,4 +23,13 @@ test('§4: 1px 以内の端数は、続きとも、切れているカードと�
 })
 test('§4: 続きがあるのに切れているカードが数えられないときも、1 を返す（ボタンは出す）', () => {
   expect(scrollHint({ ...frame, scrollTop: 0, cardBottoms: [] })).toEqual({ below: 1, scrolled: false })
+})
+
+test('F-511・§4: 列の高さの下限は 480px。候補の全部が 576px 以下なら、スクロールにせず候補の高さまで', () => {
+  expect(columnMinHeight(240)).toBe(240) // 480px に収まる
+  expect(columnMinHeight(480)).toBe(480)
+  expect(columnMinHeight(501)).toBe(501) // はみ出す分が 96px 以内。20px のためにスクロールにしない
+  expect(columnMinHeight(576)).toBe(576)
+  expect(columnMinHeight(577)).toBe(480) // それより長ければ 480px にして、列の中でスクロールする
+  expect(columnMinHeight(1271)).toBe(480)
 })

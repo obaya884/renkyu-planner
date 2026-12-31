@@ -15,3 +15,16 @@ export function scrollHint(m: Readonly<{ scrollTop: number; scrollHeight: number
   const hidden = m.cardBottoms.filter((b) => b > m.viewBottom + SLACK).length
   return { below: Math.max(hidden, 1), scrolled }
 }
+
+/** §4: PC の候補の列の高さの下限（px） */
+const COLUMN_FLOOR = 480
+/** §4: はみ出す分がこの高さ以内なら、スクロールにしない（px。畳んだ組のカード 1 枚ぶん） */
+const COLUMN_TOLERANCE = 96
+
+/**
+ * §4・F-511: PC の候補の列の高さの下限。contentHeight は候補の全部（見出しと凡例を含む）の高さ。
+ * 480px に収まるか、はみ出す分が 96px 以内なら候補の高さ（スクロールにしない）、それより長ければ 480px
+ */
+export function columnMinHeight(contentHeight: number): number {
+  return contentHeight <= COLUMN_FLOOR + COLUMN_TOLERANCE ? contentHeight : COLUMN_FLOOR
+}
