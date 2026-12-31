@@ -8,7 +8,7 @@ import { T } from '@/app/texts'
 import { CandidateList } from './CandidateList'
 import { EntryList } from './EntryList'
 import { MonthCalendar } from './MonthCalendar'
-import { PastToggle } from './PastToggle'
+import { PastLink } from './PastLink'
 import { QuarterSection } from './QuarterSection'
 import { QuarterTabs } from './QuarterTabs'
 import { StaticCandidates } from './StaticCandidates'
@@ -180,28 +180,39 @@ test('§3.6: 付与日の 1 行。入力済みなら有休の日数を出す', (
   expect(h).toContain('5/1 から次の付与年（有休 16日）')
   expect(h).not.toContain(T.enterGrant)
 })
-test('F-507・§3.4: タブ。年と月の 2 行、前・次の出し分け', () => {
-  const props = { quarters: qs, selected: qs[0].start, onSelect: noop, onBack: noop, onForward: noop }
-  const h = html(<QuarterTabs {...props} canGoBack={false} canGoForward={false} />)
+test('F-507・§3.4: タブ。年と月の 2 行。並びを動かすボタンは置かない', () => {
+  const h = html(<QuarterTabs quarters={qs} selected={qs[0].start} onSelect={noop} />)
   expect(h).toContain('2026年')
   expect(h).toContain('10〜12月')
   expect(h).toContain('aria-selected="true"')
-  expect(h).not.toContain(T.back)
-  expect(h).not.toContain(T.forward)
-  const h2 = html(<QuarterTabs {...props} canGoBack canGoForward />)
-  expect(h2).toContain(T.back)
-  expect(h2).toContain(T.forward)
+  expect(h.match(/<button/g)).toHaveLength(4)
 })
-test('§4: 過ぎた四半期の入口は、閉じているとき「見る」、開いているとき「閉じる」の文になる。PC でだけ出す', () => {
-  const closed = html(<PastToggle open={false} onToggle={noop} />)
-  expect(closed).toContain(T.viewPast)
-  expect(closed).not.toContain(T.hidePast)
-  expect(closed).toContain('aria-expanded="false"')
-  expect(closed).toMatch(/class="[^"]*\bhidden\b[^"]*\blg:block\b/)
-  const opened = html(<PastToggle open onToggle={noop} />)
-  expect(opened).toContain(T.hidePast)
-  expect(opened).not.toContain(T.viewPast)
-  expect(opened).toContain('aria-expanded="true"')
+test('§3.10: 過ぎた四半期の画面への入口は、/past へのリンク。スマホでも PC でも出す', () => {
+  const h = html(<PastLink />)
+  expect(h).toContain('href="/past"')
+  expect(h).toContain(T.viewPast)
+  expect(h).not.toMatch(/class="[^"]*\bhidden\b/)
+})
+test('§2.3: 過ぎた四半期の節は、PC で左にカレンダー、右に日程の 2 列。日程は右の列に入る', () => {
+  const props = { workMinutes: 480, onAdd: noop, onAddTogether: noop, onOpen: noop, onAddDay: noop, onEnterGrant: noop }
+  // 凡例（左の列の終わり）から日程の見出しまでのあいだで、左の列を閉じて次の列を開いているか
+  const between = (h: string) => h.slice(h.indexOf('</ul>'), h.indexOf(`>${T.entries}</h3>`))
+  const [past] = buildQuarterViews(SHEET, planningQuarters('2026-11-15', -1))
+  expect(between(html(<QuarterSection view={past} {...props} />))).toContain('</div><div')
+  expect(between(html(<QuarterSection view={q4} {...props} />))).not.toContain('</div><div')
+})
+test('§2.3・F-507: 過ぎた四半期の画面では、節の見出しがスマホでも張り付く。持ち分の 1 行は流れの中に張り付ける', () => {
+  const props = { workMinutes: 480, onAdd: noop, onAddTogether: noop, onOpen: noop, onAddDay: noop, onEnterGrant: noop }
+  const [past] = buildQuarterViews(SHEET, planningQuarters('2026-11-15', -1))
+  const h2 = (h: string) => /<h2 class="([^"]*)"/.exec(h)?.[1].split(' ') ?? []
+  expect(h2(html(<QuarterSection view={past} {...props} />))).not.toContain('sticky')
+  const always = h2(html(<QuarterSection view={past} {...props} stickyHeading belowSummary />))
+  expect(always).toContain('sticky')
+  expect(always).toContain('top-7')
+  expect(h2(html(<QuarterSection view={past} {...props} stickyHeading />))).toContain('top-0')
+  const line = html(<StickySummary summary={buildSummary(SHEET)} workMinutes={480} inFlow />)
+  expect(line).toMatch(/class="[^"]*\bsticky\b/)
+  expect(line).not.toContain('fixed')
 })
 test('§3.4: 持ち分の 1 行は不足のとき警告の色', () => {
   const s = buildSummary({ ...SHEET, settings: { ...SHEET.settings, grantYears: { '2026-05-01': { grantDays: 9, entitlementMinutes: null } } } })

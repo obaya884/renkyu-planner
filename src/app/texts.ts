@@ -24,6 +24,10 @@ export const T = {
   holidayMore: 'くわしく',
   aboutHolidays: '祝日について',
   settingsPageTitle: '設定｜連休プランナー',
+  // §2.3（仮）
+  pastTitle: '過ぎた四半期の記録',
+  pastPageTitle: '過ぎた四半期の記録｜連休プランナー',
+  pastEmpty: '過ぎた四半期の記録はありません',
   // §2.1、§2.2（仮）
   errorTitle: '画面を表示できませんでした',
   errorRetry: 'もう一度試す',
@@ -88,8 +92,6 @@ export const T = {
   // 最初の HTML の一覧（N-04。見出しは画面定義書にない仮）
   staticCandidatesHeading: '連休の候補',
   // §3.4〜§3.8
-  back: '‹ 前',
-  forward: '次 ›',
   tabsLabel: '四半期',
   candidates: '候補',
   noCandidates: 'この四半期の候補はありません',
@@ -98,7 +100,6 @@ export const T = {
   legendOff: '土日・祝日',
   legendCompany: '会社の休日',
   viewPast: '過ぎた四半期の記録を見る',
-  hidePast: '過ぎた四半期の記録を閉じる',
   // §3.5〜§3.8
   addToPlan: '日程に入れる',
   // §3.7 候補のカード

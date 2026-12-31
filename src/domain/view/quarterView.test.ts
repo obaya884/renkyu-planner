@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { planningQuarters, quartersBetween } from '@/domain/quarters/quarters'
+import { planningQuarters } from '@/domain/quarters/quarters'
 import { previewAdd } from './addPreview'
 import { SHEET, UNSET } from './fixture'
 import { addDays } from '@/domain/shared/date'
@@ -268,7 +268,7 @@ test('F-212・§3.6・§5.1: まとめて取る休暇を足しても、ふつう
   expect(base.every((q) => q.together.length === 0)).toBe(true)
 })
 test('R-20: 過ぎた四半期には出さない', () => {
-  const [past] = buildQuarterViews(withTypes(freeType), quartersBetween('2026-11-15', -1))
+  const [past] = buildQuarterViews(withTypes(freeType), planningQuarters('2026-11-15', -1))
   expect(past.past).toBe(true)
   expect(past.together).toEqual([])
 })
