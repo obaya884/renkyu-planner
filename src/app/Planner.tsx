@@ -17,7 +17,7 @@ import { defaultDayFor } from '@/domain/view/defaultDay'
 import { APP_DESCRIPTION } from '@/app/site'
 import { T } from '@/app/texts'
 import { plannerStore, usePlanner } from '@/app/store/usePlanner'
-import { useIosBrowser } from '@/app/store/useIosBrowser'
+import { useIosDevice } from '@/app/store/useIosDevice'
 import { useToday } from '@/app/store/useToday'
 import type { HolidayData } from '@/domain/holidays/importCsv'
 import type { IsoDate } from '@/domain/shared/date'
@@ -42,7 +42,7 @@ type OpenSheet =
  */
 export function Planner({ holidays, children }: { holidays: HolidayData; children: React.ReactNode }) {
   const { ready, data, canSave, unreadable } = usePlanner()
-  const iosBrowser = useIosBrowser()
+  const iosDevice = useIosDevice()
   const today = useToday()
   // 「‹ 前」で 1 減らし、「次 ›」で 1 増やす（0 以下）。selected が null なら、いちばん左の四半期を開く
   const [shift, setShift] = useState(0)
@@ -157,7 +157,7 @@ export function Planner({ holidays, children }: { holidays: HolidayData; childre
           </div>
         ))}
       </div>
-      {showsLossNotice({ iosBrowser, canSave: canSave && !unreadable, data }) && <StorageLossNote />}
+      {showsLossNotice({ iosDevice, canSave, data }) && <StorageLossNote />}
       <div className="flex items-center justify-between gap-3">
         <HolidayNote confirmedUntil={holidays.confirmedUntil} />
         {canGoBack && (
