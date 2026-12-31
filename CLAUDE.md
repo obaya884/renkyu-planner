@@ -65,6 +65,9 @@ src/app/      Next.js の画面。site.ts にサービス名・題・説明文�
   transfer/   ブラウザでファイルを扱う（書き出しと、選んだファイルの読み取り）。記録の持ち出しの節の状態の判定（transferState.ts。純関数）、カレンダー用の予定の組み立てもここ
   components/ 表示だけの部品。計算をしない
   texts.ts    画面の文言は全部ここ
+  error.tsx・global-error.tsx  画面を描けなかったときのエラー画面（S-3）。not-found.tsx は見つからないページ（S-4）
+  securityHeaders.ts  CSP ほかのヘッダーの値を作る純関数。next.config.ts の headers() から使う
+  analytics.ts  アクセスの計測の部品を置くかどうか（本番のビルドでだけ置く）
 scripts/      祝日の取り込み
 ```
 
