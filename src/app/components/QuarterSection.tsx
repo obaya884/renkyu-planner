@@ -1,4 +1,5 @@
 import { CandidateLegend } from '@/app/components/CandidateCard'
+import { CandidateColumn } from '@/app/components/CandidateColumn'
 import { CandidateList } from '@/app/components/CandidateList'
 import { EntryList } from '@/app/components/EntryList'
 import { MARK_CLASS, MonthCalendar } from '@/app/components/MonthCalendar'
@@ -39,7 +40,8 @@ const LEGEND_ORDER: readonly DayMark[] = ['off', 'company', 'done', 'planned', '
 
 /**
  * §3.5・§4。スマホは縦 1 列、PC は左に見出し・カレンダー・日程、右に候補の 2 列（幅の比は 3：2）。
- * 過ぎた四半期（§2.3）は候補が無いので、PC では左に見出し・カレンダー、右に日程
+ * 過ぎた四半期（§2.3）は候補が無いので、PC では左に見出し・カレンダー、右に日程。
+ * 候補のある節は、PC では候補の列を左の列の高さに合わせ、列の中でスクロールする（CandidateColumn。F-511）
  */
 export function QuarterSection({ view, workMinutes, onAdd, onAddTogether, onOpen, onAddDay, onEnterGrant, belowSummary = false, stickyHeading = false }: Props) {
   const { quarter, past, longBreak, longBreakStatus, months, marks, grantNote, groups, monthGaps, together, noCandidates, entries } = view
@@ -85,19 +87,25 @@ export function QuarterSection({ view, workMinutes, onAdd, onAddTogether, onOpen
         </div>
         {past ? (
           <div>{entryList}</div>
-        ) : (
+        ) : noCandidates ? (
           <div>
             <h3 className="mb-1.5 font-bold">{T.candidates}</h3>
-            {noCandidates ? (
-              <p className="text-sm text-sub">{T.noCandidates}</p>
-            ) : (
-              <div className="space-y-3.5">
-                <CandidateLegend />
-                <CandidateList groups={groups} monthGaps={monthGaps} workMinutes={workMinutes} onAdd={onAdd} />
-                <TogetherList blocks={together} onAdd={onAddTogether} />
-              </div>
-            )}
+            <p className="text-sm text-sub">{T.noCandidates}</p>
           </div>
+        ) : (
+          <CandidateColumn
+            head={
+              <>
+                <h3 className="mb-1.5 font-bold">{T.candidates}</h3>
+                <div className="mb-3.5">
+                  <CandidateLegend />
+                </div>
+              </>
+            }
+          >
+            <CandidateList groups={groups} monthGaps={monthGaps} workMinutes={workMinutes} onAdd={onAdd} />
+            <TogetherList blocks={together} onAdd={onAddTogether} />
+          </CandidateColumn>
         )}
       </div>
     </section>

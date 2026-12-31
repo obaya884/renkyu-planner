@@ -39,16 +39,16 @@ const candidateList = (v: typeof q4) => html(<CandidateList groups={v.groups} mo
 
 test('F-203・§3.7: 組ごとに見出しつきのカード。最良の候補は 1 件 1 行、残りはカードのいちばん下の開く行', () => {
   const h = candidateList(q4)
-  // q4 の組は 12/30（12/25 を休むと 10 連休、効率 10）と 11/23（1 日で 4 連休、効率 4）。SHEET の会社の休日には名前が無い
-  expect(headings(h)).toEqual(['会社の休日（12/30〜1/3）のまわり', '11/23(月) 勤労感謝の日 のまわり'])
+  // q4 の組は 11/23（1 日で 4 連休）と 12/30（12/28・29 に日程があるので、あとに並ぶ。R-21）。SHEET の会社の休日には名前が無い
+  expect(headings(h)).toEqual(['11/23(月) 勤労感謝の日 のまわり', '会社の休日（12/30〜1/3）のまわり'])
   expect(h).toContain('>11/20(金) を休む<')
   expect(h).toContain('>11/24(火) を休む<')
   expect(h).toContain('もっと多く休む取り方（7）')
   // 11/23 の組の残りは 5 連休以上を含む（長めの色）。最長の日数を「最長 N連休」で出す
   expect(h).toMatch(/<span[^>]*bg-long-bg[^>]*text-long-ink[^>]*>最長 \d+連休<\/span>/)
   expect(h).toContain('<details')
-  expect(h.indexOf('>12/25(金) を休む<')).toBeLessThan(h.indexOf('>11/20(金) を休む<')) // 効率の順
-  expect(h.lastIndexOf('もっと多く休む取り方')).toBeGreaterThan(h.indexOf('>11/24(火) を休む<')) // カードのいちばん下
+  expect(h.indexOf('>11/20(金) を休む<')).toBeLessThan(h.indexOf('>12/25(金) を休む<')) // 組の順（R-7・R-21）のまま描く
+  expect(h.indexOf('もっと多く休む取り方')).toBeGreaterThan(h.indexOf('>11/24(火) を休む<')) // カードのいちばん下
 })
 test('§3.7・F-204: 上の行の右に連休の日数。5 連休以上は長めの色の文字で、「長め」の札は付けない', () => {
   const h = candidateList(q4)
@@ -279,7 +279,7 @@ test('§3.7: 候補の見出しのすぐ下に凡例。候補が無い四半期�
 })
 
 test('§3.7・F-204: 開く行の札。最長が 5 連休に届かないときも「最長 4連休」を灰色（なしの色）で出す', () => {
-  const group = { ...q4.groups[1], restLongest: { days: 4, long: false } }
+  const group = { ...q4.groups[0], restLongest: { days: 4, long: false } }
   const h = html(<CandidateList groups={[group]} monthGaps={[]} workMinutes={480} onAdd={noop} />)
   expect(h).toMatch(/<span[^>]*bg-none-bg[^>]*text-none-ink[^>]*>最長 4連休<\/span>/)
   expect(h).not.toContain('bg-long-bg')
@@ -287,8 +287,8 @@ test('§3.7・F-204: 開く行の札。最長が 5 連休に届かないとき�
 test('§3.5・N-04: 最初の HTML の候補の一覧に「長め」の札は無い。5 連休以上は日数の文字が長めの色', () => {
   const cand = (days: number, leaveDay: string) => ({ leaveDays: [leaveDay], run: { start: leaveDay, end: leaveDay, days }, long: days >= 5, unconfirmed: false, core: leaveDay })
   const groups = [
-    { core: '2026-11-20', quarterStart: '2026-10-01', candidates: [cand(4, '2026-11-20')] },
-    { core: '2026-12-25', quarterStart: '2026-10-01', candidates: [cand(10, '2026-12-25')] },
+    { core: '2026-11-20', quarterStart: '2026-10-01', settled: false, candidates: [cand(4, '2026-11-20')] },
+    { core: '2026-12-25', quarterStart: '2026-10-01', settled: false, candidates: [cand(10, '2026-12-25')] },
   ]
   const h = html(<StaticCandidates groups={groups} confirmedUntil="2027-12-31" />)
   expect(text(h)).not.toContain('長め')
@@ -328,4 +328,60 @@ test('§3.6: 3 つの月は上の端をそろえて並べ、月の高さを引�
   const months = html(<QuarterSection view={q4} {...props} />).match(/<div class="([^"]*)"><table/)?.[1] ?? ''
   expect(months).toContain('grid-cols-3')
   expect(months).toContain('items-start')
+})
+
+test('F-213・§3.7: 日程を入れた組は、帯のすぐ下に「この連休を伸ばす取り方（N）」の開く行だけを置く。そうでない組のあとに並ぶ', () => {
+  const h = candidateList(q4)
+  // q4 の 12/30 の組は 12/28・29 に日程がある。11/23 の組には無い
+  expect(headings(h)).toEqual(['11/23(月) 勤労感謝の日 のまわり', '会社の休日（12/30〜1/3）のまわり'])
+  const card = h.slice(h.indexOf('会社の休日（12/30〜1/3）のまわり'))
+  expect(card).toMatch(/^[^<]*<\/h4><details/) // 帯のすぐ下。開かずに見せる候補は無い
+  expect(card).toContain('この連休を伸ばす取り方（9）')
+  expect(card).toMatch(/<span[^>]*bg-long-bg[^>]*text-long-ink[^>]*>最長 12連休<\/span>/)
+  expect(card).not.toContain('もっと多く休む取り方')
+  // 候補の全部が開く行の中に、休む日数の少ない順で入る
+  expect(card.indexOf('>12/25(金) を休む<')).toBeGreaterThan(card.indexOf('<summary'))
+  expect(card.indexOf('>12/25(金) を休む<')).toBeLessThan(card.indexOf('>12/24(木)・12/25(金) を休む<'))
+  expect([...card.matchAll(/<li/g)]).toHaveLength(9)
+  // 日程を入れていない組は、今までどおり
+  const nov = h.slice(0, h.indexOf('会社の休日（12/30〜1/3）のまわり'))
+  expect(nov).toContain('もっと多く休む取り方（7）')
+  expect(nov).not.toContain('この連休を伸ばす取り方')
+})
+test('F-511・§4: PC では候補の列を左の列の高さに合わせ、カードの並びだけを列の中でスクロールする。見出しと凡例は動かさない', () => {
+  const props = { workMinutes: 480, onAdd: noop, onAddTogether: noop, onOpen: noop, onAddDay: noop, onEnterGrant: noop }
+  const h = html(<QuarterSection view={q4} {...props} />)
+  const at = h.indexOf('data-scroll="candidates"')
+  const scroll = h.match(/<div[^>]*data-scroll="candidates"[^>]*>/)?.[0] ?? ''
+  expect(scroll).toContain('lg:absolute')
+  expect(scroll).toContain('lg:overflow-y-auto')
+  // 見出しと凡例は枠の前、カードは枠の中
+  expect(h.indexOf(`>${T.candidates}</h3>`)).toBeLessThan(at)
+  expect(h.indexOf('data-legend="candidates"')).toBeLessThan(at)
+  expect(h.indexOf('<h4')).toBeGreaterThan(at)
+  // 列の高さは 480px を下回らない。候補の全部がそれより短いときは、候補の高さまで
+  expect(h).toContain('lg:min-h-[min(480px,var(--candidates-height,480px))]')
+  // スマホでは今までどおり縦に流す（当てるクラスは全部 lg: 付き）
+  expect(scroll.match(/class="([^"]*)"/)?.[1].split(' ').filter((c) => !c.includes('lg:'))).toEqual([])
+})
+test('F-511・§4: スクロールバーを出したままにし、動きを減らす設定の端末では動きを付けずに送る', () => {
+  const props = { workMinutes: 480, onAdd: noop, onAddTogether: noop, onOpen: noop, onAddDay: noop, onEnterGrant: noop }
+  const scroll = html(<QuarterSection view={q4} {...props} />).match(/<div[^>]*data-scroll="candidates"[^>]*>/)?.[0] ?? ''
+  expect(scroll).toContain('lg:[&amp;::-webkit-scrollbar]:w-2')
+  expect(scroll).toContain('lg:[&amp;::-webkit-scrollbar-thumb]:bg-scroll-thumb')
+  expect(scroll).toContain('motion-safe:lg:scroll-smooth')
+})
+test('F-511・§4: 最初の描画では、「あと N 組 ↓」のボタンと上の影を出さない（測ってから出す）', () => {
+  const props = { workMinutes: 480, onAdd: noop, onAddTogether: noop, onOpen: noop, onAddDay: noop, onEnterGrant: noop }
+  const h = html(<QuarterSection view={q4} {...props} />)
+  expect(text(h)).not.toMatch(/あと \d+ 組/)
+  expect(h).not.toContain('data-scroll-shadow')
+})
+test('§4: 候補が無い四半期と、過ぎた四半期の節には、スクロールの枠を置かない', () => {
+  const props = { workMinutes: 480, onAdd: noop, onAddTogether: noop, onOpen: noop, onAddDay: noop, onEnterGrant: noop }
+  const none = html(<QuarterSection view={{ ...q4, groups: [], monthGaps: [], together: [], noCandidates: true }} {...props} />)
+  expect(none).not.toContain('data-scroll="candidates"')
+  const [past] = buildQuarterViews(SHEET, planningQuarters('2026-11-15', -1))
+  expect(past.past).toBe(true)
+  expect(html(<QuarterSection view={past} {...props} />)).not.toContain('data-scroll="candidates"')
 })

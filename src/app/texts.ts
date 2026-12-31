@@ -333,6 +333,16 @@ export function restSummary(count: number): string {
   return `もっと多く休む取り方（${count}）`
 }
 
+/** §3.7 の、日程を入れた組（R-21）の 1 行。例: この連休を伸ばす取り方（3） */
+export function extendSummary(count: number): string {
+  return `この連休を伸ばす取り方（${count}）`
+}
+
+/** §4 の、PC の候補の列の下に続きがあるあいだ出すボタン。例: あと 4 組 ↓ */
+export function moreBelowText(count: number): string {
+  return `あと ${count} 組 ↓`
+}
+
 /** §3.7 の 2 行目。例: 2日使う */
 export function leaveDaysUsed(days: number): string {
   return `${days}日使う`

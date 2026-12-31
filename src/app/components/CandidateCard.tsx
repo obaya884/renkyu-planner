@@ -57,7 +57,7 @@ export function DayStrip({ strip, label }: { strip: Strip; label: string }) {
 
 export function Card({ heading, children }: { heading: string; children: ReactNode }) {
   return (
-    <div className="overflow-hidden rounded-xl border border-line">
+    <div data-card className="overflow-hidden rounded-xl border border-line">
       <h4 className="bg-card px-3 py-2 text-[13px] font-bold text-card-head-ink">{heading}</h4>
       {children}
     </div>
