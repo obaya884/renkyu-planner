@@ -2,7 +2,7 @@ import { expect, test } from 'vitest'
 import data from '@/data/holidays.json'
 import { buildRestCalendar } from '@/domain/calendar/restDays'
 import { addDays } from '@/domain/shared/date'
-import { canGoBack, longBreakOf, planningQuarters, quartersBetween } from './quarters'
+import { canGoBack, longBreakOf, pastQuarters, planningQuarters, quartersBetween } from './quarters'
 
 test('F-508・R-10: 今日が入る四半期から 4 つ', () => {
   expect(planningQuarters('2026-11-15')).toEqual([
@@ -113,4 +113,30 @@ test('§3.4・§4: 今の付与年が始まった四半期までは、日程が�
   expect(canGoBack([], '2026-05-01', q2)).toBe(false)
   expect(canGoBack([], null, first)).toBe(false)
   expect(canGoBack(['2025-06-20'], '2026-05-01', q2)).toBe(true) // 付与年の開始より前の日程へも動ける
+})
+
+test('§4: 過ぎた四半期は、今日の四半期の 1 つ前から、日程がある最も古い四半期まで、新しい順に抜けなく並ぶ', () => {
+  const past = pastQuarters(['2026-02-10', '2026-12-01'], null, '2026-11-15')
+  expect(past.map((q) => q.start)).toEqual(['2026-07-01', '2026-04-01', '2026-01-01'])
+  expect(past[0].label).toBe('2026年 7〜9月')
+})
+
+test('§4: 日程がなくても、今日が入る付与年が始まった四半期までを並べる。日程のほうが古ければ、そこまで', () => {
+  expect(pastQuarters([], '2026-05-01', '2026-11-15').map((q) => q.start)).toEqual(['2026-07-01', '2026-04-01'])
+  expect(pastQuarters(['2025-06-20'], '2026-05-01', '2026-11-15').map((q) => q.start)).toEqual([
+    '2026-07-01', '2026-04-01', '2026-01-01', '2025-10-01', '2025-07-01', '2025-04-01',
+  ])
+})
+
+test('§4: 今日の四半期より前に、日程も付与年の開始もなければ、過ぎた四半期は空', () => {
+  expect(pastQuarters([], null, '2026-11-15')).toEqual([])
+  expect(pastQuarters(['2026-10-01', '2027-03-01'], '2026-10-01', '2026-11-15')).toEqual([])
+})
+
+test('§4: 過ぎた四半期のいちばん古いものは、スマホで前へ動ける最も古い四半期と同じ（§3.4）', () => {
+  const dates = ['2025-06-20', '2026-12-01'] as const
+  const past = pastQuarters(dates, '2026-05-01', '2026-11-15')
+  const oldest = past[past.length - 1]
+  expect(canGoBack(dates, '2026-05-01', oldest)).toBe(false)
+  expect(canGoBack(dates, '2026-05-01', past[past.length - 2])).toBe(true)
 })

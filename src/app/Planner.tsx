@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { AddSheet } from '@/app/components/AddSheet'
 import { BalanceCards } from '@/app/components/BalanceCards'
 import { EntrySheet } from '@/app/components/EntrySheet'
@@ -8,6 +8,7 @@ import { GrantSheet } from '@/app/components/GrantSheet'
 import { InviteCard } from '@/app/components/InviteCard'
 import { LongBreakStrip } from '@/app/components/LongBreakStrip'
 import { Notices } from '@/app/components/Notices'
+import { PastToggle } from '@/app/components/PastToggle'
 import { QuarterSection } from '@/app/components/QuarterSection'
 import { QuarterTabs } from '@/app/components/QuarterTabs'
 import { BELOW_SUMMARY_TOP, StickySummary } from '@/app/components/StickySummary'
@@ -15,16 +16,15 @@ import { HolidayNote } from '@/app/components/StaticCandidates'
 import { StorageLossNote } from '@/app/components/StorageLossNote'
 import { defaultDayFor } from '@/domain/view/defaultDay'
 import { APP_DESCRIPTION } from '@/app/site'
-import { T } from '@/app/texts'
 import { plannerStore, usePlanner } from '@/app/store/usePlanner'
 import { useIosDevice } from '@/app/store/useIosDevice'
 import { useToday } from '@/app/store/useToday'
 import type { HolidayData } from '@/domain/holidays/importCsv'
 import type { IsoDate } from '@/domain/shared/date'
-import { type Quarter, canGoBack as canGoBackFrom, quartersBetween } from '@/domain/quarters/quarters'
+import { type Quarter, canGoBack as canGoBackFrom, pastQuarters, quartersBetween } from '@/domain/quarters/quarters'
 import { calendarUrlOf } from '@/app/transfer/calendarEvents'
 import { currentGrantYear } from '@/domain/view/input'
-import { buildQuarterViews } from '@/domain/view/quarterView'
+import { type QuarterView, buildQuarterViews } from '@/domain/view/quarterView'
 import { showsLossNotice } from '@/domain/view/lossNotice'
 import { buildSummary } from '@/domain/view/summary'
 
@@ -57,24 +57,31 @@ export function Planner({ holidays, children }: { holidays: HolidayData; childre
     observer.observe(cardsEl)
     return () => observer.disconnect()
   }, [cardsEl])
-  // PC の「過ぎた四半期の記録を見る」で足した節まで動かすための印（描いたあとに動かす）
-  const scrollTarget = useRef<IsoDate | null>(null)
-  useEffect(() => {
-    if (scrollTarget.current === null) return
-    document.getElementById(`quarter-${scrollTarget.current}`)?.scrollIntoView({ block: 'start' })
-    scrollTarget.current = null
-  }, [shift])
+  // PC の「過ぎた四半期の記録を見る」を開いているか（§4）。保存しない
+  const [pastOpen, setPastOpen] = useState(false)
 
   // 記録・祝日・今日・見せる範囲が変わったときだけ組み立て直す。スマホのタブは shift の位置から 4 つ。
-  // PC は、その最初から今日の四半期の 3 つ先まで全部（HTML は 1 つ）
+  // PC は、今日が入る四半期から 4 つ。過ぎた四半期は、開いているときだけ、下に新しい順で並べる（HTML は 1 つ）
   const built = useMemo(() => {
     if (today === null) return null
     const input = { holidays, settings: data.settings, entries: data.entries, today }
-    const shown = quartersBetween(today, shift)
-    const tabQuarters = shown.slice(0, 4)
-    const canGoBack = canGoBackFrom(data.entries.map((e) => e.date), currentGrantYear(input)?.start ?? null, shown[0])
-    return { summary: buildSummary(input), tabQuarters, canGoBack, views: buildQuarterViews(input, shown) }
-  }, [data, holidays, today, shift])
+    const range = quartersBetween(today, shift)
+    const tabQuarters = range.slice(0, 4)
+    const pcQuarters = range.slice(-4)
+    const dates = data.entries.map((e) => e.date)
+    const grantYearStart = currentGrantYear(input)?.start ?? null
+    const past = pastQuarters(dates, grantYearStart, today)
+    return {
+      summary: buildSummary(input),
+      tabQuarters,
+      pcStarts: pcQuarters.map((q) => q.start),
+      canGoBack: canGoBackFrom(dates, grantYearStart, tabQuarters[0]),
+      // スマホのタブか、PC の並びに出る四半期だけを組み立てる
+      views: buildQuarterViews(input, range.filter((q) => tabQuarters.includes(q) || pcQuarters.includes(q))),
+      hasPast: past.length > 0,
+      pastViews: pastOpen ? buildQuarterViews(input, past) : [],
+    }
+  }, [data, holidays, today, shift, pastOpen])
 
   if (!ready || today === null || built === null) {
     return (
@@ -90,7 +97,7 @@ export function Planner({ holidays, children }: { holidays: HolidayData; childre
   }
 
   const { settings, entries } = data
-  const { summary, tabQuarters, canGoBack, views } = built
+  const { summary, tabQuarters, pcStarts, canGoBack, views, hasPast, pastViews } = built
   // 持ち分のカードが画面の外へ流れたあと、スマホと PC の両方で 1 行を張り付ける（§3.4・§4）
   const summaryShown = summary.state === 'set' && !cardsVisible
   const mobileSelected = tabQuarters.find((q) => q.start === selected)?.start ?? tabQuarters[0].start
@@ -102,6 +109,24 @@ export function Planner({ holidays, children }: { holidays: HolidayData; childre
   const closeSheet = () => setSheet(null)
   const openAddDay = (quarter: Quarter) => setSheet({ kind: 'entry', id: null, defaultDate: defaultDayFor(input, quarter) })
   const openedEntry = sheet?.kind === 'entry' && sheet.id !== null ? entries.find((e) => e.id === sheet.id) : undefined
+  // スマホでは選んだタブの節だけ、PC では今日からの 4 つの節だけを見せる
+  const visibility = (start: IsoDate) => {
+    const onPc = pcStarts.includes(start)
+    if (start === mobileSelected) return onPc ? '' : 'lg:hidden'
+    return onPc ? 'hidden lg:block' : 'hidden'
+  }
+  const section = (view: QuarterView) => (
+    <QuarterSection
+      view={view}
+      workMinutes={settings.workMinutes}
+      onAdd={(leaveDays) => setSheet({ kind: 'add', leaveDays, leaveTypeId: null })}
+      onAddTogether={(leaveDays, leaveTypeId) => setSheet({ kind: 'add', leaveDays, leaveTypeId })}
+      onOpen={(id) => setSheet({ kind: 'entry', id, defaultDate: today })}
+      onAddDay={() => openAddDay(view.quarter)}
+      onEnterGrant={(grantYearStart) => setSheet({ kind: 'grant', grantYearStart })}
+      belowSummary={summaryShown}
+    />
+  )
   return (
     <>
       <Notices canSave={canSave} unreadable={unreadable} />
@@ -139,40 +164,23 @@ export function Planner({ holidays, children }: { holidays: HolidayData; childre
       </div>
       <div className="space-y-6">
         {views.map((view) => (
-          <div
-            key={view.quarter.start}
-            id={`quarter-${view.quarter.start}`}
-            className={view.quarter.start === mobileSelected ? '' : 'hidden lg:block'}
-          >
-            <QuarterSection
-              view={view}
-              workMinutes={settings.workMinutes}
-              onAdd={(leaveDays) => setSheet({ kind: 'add', leaveDays, leaveTypeId: null })}
-              onAddTogether={(leaveDays, leaveTypeId) => setSheet({ kind: 'add', leaveDays, leaveTypeId })}
-              onOpen={(id) => setSheet({ kind: 'entry', id, defaultDate: today })}
-              onAddDay={() => openAddDay(view.quarter)}
-              onEnterGrant={(grantYearStart) => setSheet({ kind: 'grant', grantYearStart })}
-              belowSummary={summaryShown}
-            />
+          <div key={view.quarter.start} className={visibility(view.quarter.start)}>
+            {section(view)}
           </div>
         ))}
       </div>
       {showsLossNotice({ iosDevice, canSave, data }) && <StorageLossNote />}
       <div className="flex items-center justify-between gap-3">
         <HolidayNote confirmedUntil={holidays.confirmedUntil} />
-        {canGoBack && (
-          <button
-            type="button"
-            onClick={() => {
-              scrollTarget.current = quartersBetween(today, shift - 1)[0].start
-              goBack()
-            }}
-            className="hidden min-h-11 shrink-0 text-sm text-primary lg:block"
-          >
-            {T.viewPast}
-          </button>
-        )}
+        {hasPast && <PastToggle open={pastOpen} onToggle={() => setPastOpen(!pastOpen)} />}
       </div>
+      {pastViews.length > 0 && (
+        <div className="hidden space-y-6 lg:block">
+          {pastViews.map((view) => (
+            <div key={view.quarter.start}>{section(view)}</div>
+          ))}
+        </div>
+      )}
       {sheet?.kind === 'add' && (
         <AddSheet
           input={input}

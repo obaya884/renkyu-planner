@@ -8,6 +8,7 @@ import { T } from '@/app/texts'
 import { CandidateList } from './CandidateList'
 import { EntryList } from './EntryList'
 import { MonthCalendar } from './MonthCalendar'
+import { PastToggle } from './PastToggle'
 import { QuarterSection } from './QuarterSection'
 import { QuarterTabs } from './QuarterTabs'
 import { StaticCandidates } from './StaticCandidates'
@@ -190,6 +191,17 @@ test('F-507・§3.4: タブ。年と月の 2 行、前・次の出し分け', ()
   const h2 = html(<QuarterTabs {...props} canGoBack canGoForward />)
   expect(h2).toContain(T.back)
   expect(h2).toContain(T.forward)
+})
+test('§4: 過ぎた四半期の入口は、閉じているとき「見る」、開いているとき「閉じる」の文になる。PC でだけ出す', () => {
+  const closed = html(<PastToggle open={false} onToggle={noop} />)
+  expect(closed).toContain(T.viewPast)
+  expect(closed).not.toContain(T.hidePast)
+  expect(closed).toContain('aria-expanded="false"')
+  expect(closed).toMatch(/class="[^"]*\bhidden\b[^"]*\blg:block\b/)
+  const opened = html(<PastToggle open onToggle={noop} />)
+  expect(opened).toContain(T.hidePast)
+  expect(opened).not.toContain(T.viewPast)
+  expect(opened).toContain('aria-expanded="true"')
 })
 test('§3.4: 持ち分の 1 行は不足のとき警告の色', () => {
   const s = buildSummary({ ...SHEET, settings: { ...SHEET.settings, grantYears: { '2026-05-01': { grantDays: 9, entitlementMinutes: null } } } })

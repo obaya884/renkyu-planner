@@ -98,6 +98,7 @@ export const T = {
   legendOff: '土日・祝日',
   legendCompany: '会社の休日',
   viewPast: '過ぎた四半期の記録を見る',
+  hidePast: '過ぎた四半期の記録を閉じる',
   // §3.5〜§3.8
   addToPlan: '日程に入れる',
   // §3.7 候補のカード

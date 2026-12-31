@@ -25,8 +25,8 @@ export function planningQuarters(today: IsoDate, shift = 0): Quarter[] {
 }
 
 /**
- * PC の並び（§4）。今日が入る四半期から `-shift` だけ前の四半期を先頭に、今日の四半期の 3 つ先までを、
- * 抜けなく早い順に返す。`shift` は 0 以下の整数（0 なら 4 つ、−5 なら 9 つ）。スマホのタブはこの先頭から 4 つ
+ * 今日が入る四半期から `-shift` だけ前の四半期を先頭に、今日の四半期の 3 つ先までを、抜けなく早い順に返す。
+ * `shift` は 0 以下の整数（0 なら 4 つ、−5 なら 9 つ）。スマホのタブはこの先頭から 4 つ、PC の並びは末尾の 4 つ（§3.4・§4）
  */
 export function quartersBetween(today: IsoDate, shift: number): Quarter[] {
   const quarters: Quarter[] = []
@@ -41,11 +41,25 @@ export function quartersBetween(today: IsoDate, shift: number): Quarter[] {
 }
 
 /**
- * §3.4・§4: 前へ動けるか（「‹ 前」と「過ぎた四半期の記録を見る」を出す条件）。見えている最初の四半期の初日より前に、
+ * §3.4: 前へ動けるか（スマホの「‹ 前」を出す条件。PC の過ぎた四半期の範囲も、これで決める）。見えている最初の四半期の初日より前に、
  * 日程がある、または今日が入る付与年の開始日がある（付与日が未設定なら grantYearStart は null で、日程だけを見る）
  */
 export function canGoBack(dates: readonly IsoDate[], grantYearStart: IsoDate | null, first: Quarter): boolean {
   return dates.some((d) => d < first.start) || (grantYearStart !== null && grantYearStart < first.start)
+}
+
+/**
+ * §4: PC の「過ぎた四半期の記録を見る」で並べる四半期。今日が入る四半期の 1 つ前から、前へ動ける最も古い四半期
+ * （canGoBack が false になる四半期）までを、抜けなく新しい順に返す。無ければ空
+ */
+export function pastQuarters(dates: readonly IsoDate[], grantYearStart: IsoDate | null, today: IsoDate): Quarter[] {
+  const quarters: Quarter[] = []
+  let first = quarterOf(quarterStart(today))
+  while (canGoBack(dates, grantYearStart, first)) {
+    first = quarterOf(quarterStart(addDays(first.start, -1)))
+    quarters.push(first)
+  }
+  return quarters
 }
 
 /** 長めの休暇とみなす連休の最短の日数（R-14） */
