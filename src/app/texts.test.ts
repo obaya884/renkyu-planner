@@ -22,7 +22,7 @@ test('§8.3: 受け付けないときの文言', () => {
     expect(errorText(e)).not.toBe('')
   }
 })
-test('P-6: 画面定義書の仮の文言', () => {
+test('P-6: 画面定義書の文言', () => {
   expect(T.addToPlan).toBe('日程に入れる')
   expect(T.cannotSave).toBe('このブラウザでは記録を保存できません。閉じると、入れた内容は消えます。')
 })
