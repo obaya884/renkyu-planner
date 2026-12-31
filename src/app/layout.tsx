@@ -1,4 +1,6 @@
 import type { Metadata } from 'next'
+import { Analytics } from '@vercel/analytics/next'
+import { analyticsEnabled } from './analytics'
 import { APP_DESCRIPTION, APP_TITLE } from './site'
 import './globals.css'
 
@@ -14,7 +16,11 @@ export default function RootLayout({
 }) {
   return (
     <html lang="ja">
-      <body>{children}</body>
+      <body>
+        {children}
+        {/* アクセスの計測（N-05）。記録の中身は送らない */}
+        {analyticsEnabled(process.env.NODE_ENV) && <Analytics />}
+      </body>
     </html>
   )
 }
