@@ -521,19 +521,21 @@ export function errorText(e: DraftError | RangeError | GrantError | CompanyHolid
 }
 
 /** §6 の会社の休日の行（仮の文）。例: 12/30〜1/3　毎年、2026/8/13〜2026/8/16　その年だけ */
-export function companyHolidayText(h: CompanyHoliday): string {
+export function companyHolidayRowParts(h: CompanyHoliday): { head: string; rest: string } {
   const md = (m: MonthDay) => `${Number(m.slice(0, 2))}/${Number(m.slice(3, 5))}`
   const ymd = (d: IsoDate) => `${d.slice(0, 4)}/${Number(d.slice(5, 7))}/${Number(d.slice(8, 10))}`
-  const period = h.kind === 'yearly' ? `${md(h.start)}〜${md(h.end)}　${T.yearly}` : `${ymd(h.start)}〜${ymd(h.end)}　${T.once}`
-  // §6: 名前があれば行の先頭に出す
-  return h.name === undefined ? period : `${h.name}　${period}`
+  const period = h.kind === 'yearly' ? `${md(h.start)}〜${md(h.end)}` : `${ymd(h.start)}〜${ymd(h.end)}`
+  const repeat = h.kind === 'yearly' ? T.yearly : T.once
+  // §6: 名前があれば行の先頭に出す。先頭の語（head）は文字の色、続く語（rest）は補助の色で出す
+  return h.name === undefined ? { head: period, rest: repeat } : { head: h.name, rest: `${period}　${repeat}` }
 }
 
 /** §6 の休暇の種類の行（仮の文）。例: 夏季休暇　3日・7/1〜9/30。期間が無ければ 夏季休暇　3日。付与される日とまとめて取る印は添えない */
-export function leaveTypeRowText(t: LeaveType): string {
+export function leaveTypeRowParts(t: LeaveType): { head: string; rest: string } {
   const md = (m: MonthDay) => `${Number(m.slice(0, 2))}/${Number(m.slice(3, 5))}`
   const period = t.usable === null ? '' : `・${md(t.usable.start)}〜${md(t.usable.end)}`
-  return `${t.name}　${t.days}日${period}`
+  // §6: 名前（head）は文字の色、日数と使える期間（rest）は補助の色で出す
+  return { head: t.name, rest: `${t.days}日${period}` }
 }
 
 

@@ -96,7 +96,7 @@ export function SettingsScreen({ holidays }: { holidays: HolidayData }) {
     setSheet({ kind: 'import', data: picked.data })
   }
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <Notices canSave={canSave} unreadable={unreadable} />
       <SettingsSections
         key={fieldsKey}

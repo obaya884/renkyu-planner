@@ -1,5 +1,5 @@
-import { ROW_CLASS, TapRow } from '@/app/components/SettingsRow'
-import { T, errorText, leaveTypeRowText } from '@/app/texts'
+import { ROWS_CLASS, ROW_CLASS, TapRow } from '@/app/components/SettingsRow'
+import { T, errorText, leaveTypeRowParts } from '@/app/texts'
 import type { LeaveTypeRow } from '@/domain/view/settingsView'
 
 
@@ -17,20 +17,22 @@ export function LeaveTypeSection({
   onAdd: () => void
 }) {
   return (
-    <div className="space-y-1">
+    <div className={ROWS_CLASS}>
       {rows.map((r) =>
         r.paid ? (
-          <div key={r.type.id} className={`${ROW_CLASS} text-sub`}>
-            {r.type.name}　{T.cannotRemovePaid}
+          <div key={r.type.id} className={ROW_CLASS}>
+            <span>{r.type.name}</span>
+            <span className="text-sm text-sub">{T.cannotRemovePaid}</span>
           </div>
         ) : (
           <TapRow key={r.type.id} onClick={() => onOpen(r.type.id)}>
-            <span>{leaveTypeRowText(r.type)}</span>
+            <span>{leaveTypeRowParts(r.type).head}</span>
+            <span className="text-sub">{leaveTypeRowParts(r.type).rest}</span>
           </TapRow>
         ),
       )}
       {full ? (
-        <p className="text-sm text-sub">{errorText('tooManyLeaveTypes')}</p>
+        <p className="pb-2 text-sm text-sub">{errorText('tooManyLeaveTypes')}</p>
       ) : (
         <button type="button" onClick={onAdd} className={`${ROW_CLASS} text-primary`}>
           {T.addLeaveType}

@@ -11,7 +11,7 @@ export function WeekStartRow({ weekStart, onChange }: { weekStart: WeekStart; on
   return (
     <fieldset>
       <legend className="text-sm text-sub">{T.weekStartLabel}</legend>
-      <div className="flex gap-4">
+      <div className="-mb-2 flex gap-4">
         {OPTIONS.map((o) => (
           <label key={o.value} className="flex min-h-11 items-center gap-2">
             <input type="radio" name="weekStart" value={o.value} checked={weekStart === o.value} onChange={() => onChange(o.value)} className="h-5 w-5 accent-primary" />

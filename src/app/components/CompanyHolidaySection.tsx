@@ -1,5 +1,5 @@
-import { ROW_CLASS, TapRow } from '@/app/components/SettingsRow'
-import { T, companyHolidayText, errorText } from '@/app/texts'
+import { ROWS_CLASS, ROW_CLASS, TapRow } from '@/app/components/SettingsRow'
+import { T, companyHolidayRowParts, errorText } from '@/app/texts'
 import type { CompanyHolidayRow } from '@/domain/view/settingsView'
 
 
@@ -17,14 +17,18 @@ export function CompanyHolidaySection({
   onAdd: () => void
 }) {
   return (
-    <div className="space-y-1">
-      {rows.map((r) => (
-        <TapRow key={r.index} onClick={() => onOpen(r.index)}>
-          <span>{companyHolidayText(r.holiday)}</span>
-        </TapRow>
-      ))}
+    <div className={ROWS_CLASS}>
+      {rows.map((r) => {
+        const text = companyHolidayRowParts(r.holiday)
+        return (
+          <TapRow key={r.index} onClick={() => onOpen(r.index)}>
+            <span>{text.head}</span>
+            <span className="text-sub">{text.rest}</span>
+          </TapRow>
+        )
+      })}
       {full ? (
-        <p className="text-sm text-sub">{errorText('tooManyCompanyHolidays')}</p>
+        <p className="pb-2 text-sm text-sub">{errorText('tooManyCompanyHolidays')}</p>
       ) : (
         <button type="button" onClick={onAdd} className={`${ROW_CLASS} text-primary`}>
           {T.addCompanyHoliday}

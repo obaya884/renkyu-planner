@@ -1,4 +1,4 @@
-import { ROW_CLASS, TapRow } from '@/app/components/SettingsRow'
+import { ROWS_CLASS, ROW_CLASS, TapRow } from '@/app/components/SettingsRow'
 import { T, grantDayText, grantYearPeriod, grantYearRowText } from '@/app/texts'
 import type { IsoDate } from '@/domain/shared/date'
 import type { GrantSectionView, GrantYearRow } from '@/domain/view/settingsView'
@@ -29,7 +29,7 @@ export function GrantSection({
 }) {
   if (view === null) {
     return (
-      <div className="space-y-1">
+      <div className={ROWS_CLASS}>
         <TapRow onClick={onFirst}>
           <span>{T.grantDayRowLabel}</span>
           <span className="text-sub">{T.grantDayUnset}</span>
@@ -38,7 +38,7 @@ export function GrantSection({
     )
   }
   return (
-    <div className="space-y-1">
+    <div className={ROWS_CLASS}>
       <TapRow onClick={onChangeDay}>
         <span>{T.grantDayRowLabel}</span>
         <span>{grantDayText(view.grantDay)}</span>

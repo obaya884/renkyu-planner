@@ -1,3 +1,4 @@
+import { SECTION_CLASS, SECTION_HEADING_CLASS } from '@/app/components/SettingsRow'
 import { HOLIDAY_SOURCE_URL, T, holidayAboutParts } from '@/app/texts'
 import type { IsoDate } from '@/domain/shared/date'
 
@@ -5,8 +6,8 @@ import type { IsoDate } from '@/domain/shared/date'
 export function HolidayAbout({ confirmedUntil }: { confirmedUntil: IsoDate }) {
   const text = holidayAboutParts(confirmedUntil)
   return (
-    <section id="holidays" className="space-y-1">
-      <h2 className="font-bold">{T.aboutHolidays}</h2>
+    <section id="holidays" className={SECTION_CLASS}>
+      <h2 className={SECTION_HEADING_CLASS}>{T.aboutHolidays}</h2>
       <p className="text-sm text-sub">
         {text.before}
         <a href={HOLIDAY_SOURCE_URL} target="_blank" rel="noopener noreferrer" className="text-primary underline">

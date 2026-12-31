@@ -24,6 +24,30 @@ test('F-505・F-506・§6: 記録の持ち出しの節。4 つのボタンと、
   expect(h).toContain('iPhone・iPad と Mac の Safari では、しばらく開かないと、ブラウザが記録を消すことがあります。ファイルに書き出しておくと、読み込んで戻せます。')
   expect(h).not.toContain(T.restoreImport)
 })
+
+const classesIn = (tag: string) => (tag.match(/class="([^"]*)"/)?.[1] ?? '').split(' ')
+const buttonOf = (h: string, label: string) => h.match(new RegExp(`<button[^>]*>${label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}</button>`))?.[0] ?? ''
+
+test('§6: 節は白いカードで、見出しは 16px・太字・文字の色。ボタンの文字は 16px（小さい文字にしない）', () => {
+  const h = section({ canRestore: true, note: 'imported' })
+  expect(classesIn(h.match(/<section[^>]*>/)?.[0] ?? '')).toEqual(expect.arrayContaining(['rounded-xl', 'bg-white']))
+  expect(classesIn(h.match(/<h2[^>]*>/)?.[0] ?? '')).toEqual(['font-bold'])
+  const buttons = [...h.matchAll(/<button[^>]*>/g)]
+  expect(buttons).toHaveLength(5) // 4 つのボタンと「読み込む前に戻す」
+  for (const m of buttons) expect(classesIn(m[0])).not.toContain('text-sm')
+})
+
+test('F-510・§6: 「記録をすべて消す」は「消す」の色にし、上の 3 つのボタンから離して置く', () => {
+  const h = section()
+  expect(classesIn(buttonOf(h, T.clearAll))).toEqual(expect.arrayContaining(['text-danger', 'mt-2']))
+  for (const label of [T.exportFile, T.importFile, T.exportIcs]) {
+    expect(buttonOf(h, label)).not.toBe('')
+    expect(classesIn(buttonOf(h, label))).not.toContain('text-danger')
+    expect(classesIn(buttonOf(h, label))).not.toContain('mt-2')
+  }
+  // 4 つのボタンは縦に 8px ずつ空けて並べる（消すボタンは mt-2 を足して 16px）
+  expect(h).toMatch(/<div class="flex flex-col gap-2"><button/)
+})
 test('F-505・§6・§8.3: 読み込んだあとの 1 行と「読み込む前に戻す」、読めないファイルの 1 行', () => {
   expect(transferNoteText('imported')).toBe('読み込みました')
   expect(transferNoteText('restored')).toBe('読み込む前に戻しました')

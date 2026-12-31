@@ -37,6 +37,9 @@ test('F-605・§6: 「祝日について」の節。最終更新の日は出さ�
   expect(h).toContain(T.aboutHolidays)
   expect(h.replace(/<[^>]+>/g, '')).toBe('祝日について祝日は内閣府の公表データです。2027年12月31日まで確定しています。それより先は未確定で、候補が変わることがあります。')
   expect(h).not.toContain('最終更新')
+  // §6: ほかの節と同じカードと見出しにする
+  expect(classesIn(h.match(/<section[^>]*>/)?.[0] ?? '')).toEqual(expect.arrayContaining(['rounded-xl', 'bg-white']))
+  expect(classesIn(h.match(/<h2[^>]*>/)?.[0] ?? '')).toEqual(['font-bold'])
   // §6: 出所は内閣府の HTML のページへのリンクで、別のタブで開く
   expect(h).toMatch(/<a[^>]*>内閣府の公表データ<\/a>/)
   const link = h.match(/<a[^>]*>内閣府の公表データ<\/a>/)?.[0] ?? ''
@@ -72,6 +75,16 @@ test('§6: 設定画面の節は、有休、1 日の所定労働時間、カレ�
   // §6: 会社の休日と休暇の種類は、見出しのすぐ下に説明を 1 行出す
   expect(h).toMatch(/<h2[^>]*>会社の休日<\/h2><p[^>]*>会社が決めた、全員が休む日。年末年始の休業など<\/p>/)
   expect(h).toMatch(/<h2[^>]*>休暇の種類<\/h2><p[^>]*>日数が決まっていて、休む日を自分で選ぶ休暇。夏季休暇など<\/p>/)
+  // §6: 節は 1 つずつ白いカード（角丸 12px）で囲む。見出しは 16px・太字・文字の色（小さい文字と補助の色にしない）
+  const sections = [...h.matchAll(/<section[^>]*>/g)].map((m) => classesIn(m[0]))
+  expect(sections).toHaveLength(5)
+  for (const c of sections) expect(c).toEqual(expect.arrayContaining(['rounded-xl', 'bg-white']))
+  for (const m of h.matchAll(/<h2[^>]*>/g)) expect(classesIn(m[0])).toEqual(['font-bold'])
+})
+
+test('§6: カードの中のいちばん下の行の下には、線を引かない', () => {
+  const h = html(<CompanyHolidaySection rows={companyHolidayRows(SHEET.settings)} full={false} onOpen={() => {}} onAdd={() => {}} />)
+  for (const m of h.matchAll(/<button[^>]*>/g)) expect(classesIn(m[0])).toEqual(expect.arrayContaining(['border-b', 'last:border-b-0']))
 })
 test('F-102: 所定労働時間の行は時間と分の欄', () => {
   const h = html(<WorkMinutesRow workMinutes={465} onChange={() => {}} />)
@@ -113,7 +126,8 @@ test('§5.3・§6: 付与日の行は押せる', () => {
 
 test('§6・§5.4: 会社の休日の行とモーダル', () => {
   const h = html(<CompanyHolidaySection rows={companyHolidayRows(SHEET.settings)} full={false} onOpen={() => {}} onAdd={() => {}} />)
-  expect(h).toContain('12/30〜1/3　毎年')
+  // §6: 名前が無ければ、期間を文字の色、「毎年」を補助の色
+  expect(h).toContain('<span>12/30〜1/3</span><span class="text-sub">毎年</span>')
   expect(h).toContain(T.addCompanyHoliday)
   const edit = html(<CompanyHolidaySheetBody holiday={{ kind: 'yearly', start: '08-01', end: '09-01' }} today="2026-11-15" onSubmit={() => {}} onRemove={() => {}} onClose={() => {}} />)
   expect(edit).toContain('会社の休日は 1 件 31日までです。長い休みは分けて入れてください')
@@ -141,8 +155,9 @@ test('§5.5: 付与される日は、項目名、2 つ目のラジオ、月日�
 test('§6・§5.5: 休暇の種類の行とモーダル', () => {
   const input = { settings: { ...SHEET.settings, leaveTypes: [...SHEET.settings.leaveTypes, summer] }, entries: SHEET.entries }
   const h = html(<LeaveTypeSection rows={leaveTypeRows(input)} full={false} onOpen={() => {}} onAdd={() => {}} />)
-  expect(h).toContain('有休　消せません')
-  expect(h).toContain('夏季休暇　3日・7/1〜9/30')
+  // §6: 名前を文字の色、続く語を補助の色。「消せません」は 14px
+  expect(h).toContain('<span>有休</span><span class="text-sm text-sub">消せません</span>')
+  expect(h).toContain('<span>夏季休暇</span><span class="text-sub">3日・7/1〜9/30</span>')
   const used = html(<LeaveTypeSheetBody type={summer} hasEntries today="2026-11-15" onSubmit={() => {}} onRemove={() => {}} onClose={() => {}} />)
   expect(used).toContain('この種類の日程が残っています。先に日程を消してください')
   expect(used).toMatch(/<button[^>]*disabled[^>]*>この種類を消す/)
@@ -172,8 +187,8 @@ test('§6: 押すとモーダルが開く行にだけ「›」を出す', () => 
 test('F-103・§6・§5.4: 会社の休日の名前は、行の先頭に出し、モーダルに名前の欄がある', () => {
   const rows = companyHolidayRows({ ...SHEET.settings, companyHolidays: [{ kind: 'yearly', start: '12-30', end: '01-03', name: '年末年始' }, { kind: 'once', start: '2027-08-13', end: '2027-08-13' }] })
   const h = html(<CompanyHolidaySection rows={rows} full={false} onOpen={() => {}} onAdd={() => {}} />)
-  expect(h).toContain('年末年始　12/30〜1/3　毎年')
-  expect(h).toContain('<span>2027/8/13〜2027/8/13　その年だけ</span>')
+  expect(h).toContain('<span>年末年始</span><span class="text-sub">12/30〜1/3　毎年</span>')
+  expect(h).toContain('<span>2027/8/13〜2027/8/13</span><span class="text-sub">その年だけ</span>')
   const edit = html(<CompanyHolidaySheetBody holiday={{ kind: 'yearly', start: '12-30', end: '01-03', name: '年末年始' }} today="2026-11-15" onSubmit={() => {}} onRemove={() => {}} onClose={() => {}} />)
   expect(edit).toMatch(/<input[^>]*type="text"[^>]*value="年末年始"/)
   const add = html(<CompanyHolidaySheetBody holiday={null} today="2026-11-15" onSubmit={() => {}} onRemove={() => {}} onClose={() => {}} />)
