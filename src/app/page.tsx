@@ -1,6 +1,7 @@
 import holidays from '@/data/holidays.json'
 import { todayInJapan } from '@/domain/shared/date'
 import { Header } from './components/Header'
+import { BODY_WIDTH } from './components/pcLayout'
 import { StaticCandidates } from './components/StaticCandidates'
 import { Planner } from './Planner'
 import { staticCandidateGroups } from './staticCandidates'
@@ -17,7 +18,7 @@ export default function Page() {
         <style>{NOSCRIPT_CSS}</style>
       </noscript>
       <Header />
-      <main className="mx-auto max-w-[960px] space-y-4 px-4 py-4">
+      <main className={`${BODY_WIDTH} space-y-4 px-4 py-4`}>
         <Planner holidays={holidays}>
           <StaticCandidates groups={groups} confirmedUntil={holidays.confirmedUntil} />
         </Planner>

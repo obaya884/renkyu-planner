@@ -1,3 +1,4 @@
+import { BODY_WIDTH } from '@/app/components/pcLayout'
 import { summaryLine } from '@/app/texts'
 import { PAID_LEAVE_TYPE_ID } from '@/domain/types'
 import type { SummaryView } from '@/domain/view/summary'
@@ -13,7 +14,7 @@ export function StickySummary({ summary, workMinutes, inFlow = false }: { summar
   if (summary.state === 'unset' || card === undefined) return null
   return (
     <div className={`${inFlow ? 'sticky' : 'fixed inset-x-0'} top-0 z-30 h-7 bg-white shadow-sm`}>
-      <p className={`mx-auto max-w-[960px] truncate px-4 text-sm leading-7 ${card.short ? 'font-bold text-warn-ink' : ''}`}>
+      <p className={`${BODY_WIDTH} truncate px-4 text-sm leading-7 ${card.short ? 'font-bold text-warn-ink' : ''}`}>
         {summaryLine(card.name, card.remaining, card.unassigned, card.short, workMinutes)}
       </p>
     </div>

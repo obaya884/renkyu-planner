@@ -2,6 +2,7 @@ import { CandidateLegend } from '@/app/components/CandidateCard'
 import { CandidateList } from '@/app/components/CandidateList'
 import { EntryList } from '@/app/components/EntryList'
 import { MARK_CLASS, MonthCalendar } from '@/app/components/MonthCalendar'
+import { PC_SPLIT } from '@/app/components/pcLayout'
 import { BELOW_SUMMARY_TOP, BELOW_SUMMARY_TOP_LG } from '@/app/components/StickySummary'
 import { TogetherList } from '@/app/components/TogetherList'
 import { T, grantNoteText, longBreakBadgeText, longBreakPeriod, quarterHeading } from '@/app/texts'
@@ -37,7 +38,7 @@ const BADGE_CLASS: Readonly<Record<LongBreakStatus, string>> = {
 const LEGEND_ORDER: readonly DayMark[] = ['off', 'company', 'done', 'planned', 'candidate']
 
 /**
- * §3.5・§4。スマホは縦 1 列、PC は左に見出し・カレンダー・日程、右に候補の 2 列。
+ * §3.5・§4。スマホは縦 1 列、PC は左に見出し・カレンダー・日程、右に候補の 2 列（幅の比は 3：2）。
  * 過ぎた四半期（§2.3）は候補が無いので、PC では左に見出し・カレンダー、右に日程
  */
 export function QuarterSection({ view, workMinutes, onAdd, onAddTogether, onOpen, onAddDay, onEnterGrant, belowSummary = false, stickyHeading = false }: Props) {
@@ -49,7 +50,7 @@ export function QuarterSection({ view, workMinutes, onAdd, onAddTogether, onOpen
   return (
     <section className="space-y-3">
       <h2 className={`bg-white py-1 text-lg font-bold ${headingSticky}`}>{quarterHeading(quarter.start)}</h2>
-      <div className="space-y-4 lg:grid lg:grid-cols-2 lg:gap-6 lg:space-y-0">
+      <div className={`space-y-4 lg:space-y-0 ${PC_SPLIT}`}>
         <div className="space-y-3">
           <p className="text-sm">
             {T.longBreak}

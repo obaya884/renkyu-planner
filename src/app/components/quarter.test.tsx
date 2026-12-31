@@ -297,3 +297,29 @@ test('§3.5・N-04: 最初の HTML の候補の一覧に「長め」の札は無
   expect(h).not.toMatch(/text-long-ink[^>]*>4 連休/)
   expect(h).toMatch(/text-long-ink[^>]*>10 連休/)
 })
+
+test('§3.6・§4: 月カレンダーの 1 マスは、スマホでは 18px まで・日付の字 11px、PC では 30px まで・日付の字 14px・曜日の字 12px', () => {
+  const h = html(<MonthCalendar month={q4.months[1]} />)
+  const cell = h.match(/<span class="([^"]*)"[^>]*>2</)?.[1] ?? ''
+  expect(cell).toContain('max-w-[18px]')
+  expect(cell).toContain('text-[11px]')
+  expect(cell).toContain('lg:max-w-[30px]')
+  expect(cell).toContain('lg:text-sm')
+  const weekday = h.match(/<th class="([^"]*)"/)?.[1] ?? ''
+  expect(weekday).toContain('text-[11px]')
+  expect(weekday).toContain('lg:text-xs')
+})
+test('§4: PC では、四半期の節の左右の幅の比を 3：2 にする。過ぎた四半期の節も同じ（§2.3）', () => {
+  const props = { workMinutes: 480, onAdd: noop, onAddTogether: noop, onOpen: noop, onAddDay: noop, onEnterGrant: noop }
+  const [past] = buildQuarterViews(SHEET, planningQuarters('2026-11-15', -1))
+  for (const view of [q4, past]) {
+    const h = html(<QuarterSection view={view} {...props} />)
+    expect(h).toContain('lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]')
+    expect(h).not.toContain('lg:grid-cols-2')
+  }
+})
+test('§4: 張り付く持ち分の 1 行は、本文と同じ幅（最大 1200px）にそろえる', () => {
+  const line = html(<StickySummary summary={buildSummary(SHEET)} workMinutes={480} />)
+  expect(line).toContain('max-w-[1200px]')
+  expect(line).not.toContain('max-w-[960px]')
+})

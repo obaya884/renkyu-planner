@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from 'react'
 import { Notices } from '@/app/components/Notices'
+import { BODY_WIDTH } from '@/app/components/pcLayout'
 import { QuarterSection } from '@/app/components/QuarterSection'
 import { StickySummary } from '@/app/components/StickySummary'
 import { type OpenSheet, PlannerSheets } from '@/app/PlannerSheets'
@@ -37,7 +38,7 @@ export function PastScreen({ holidays }: { holidays: HolidayData }) {
   return (
     <>
       {summaryShown && <StickySummary summary={summary} workMinutes={workMinutes} inFlow />}
-      <main className="mx-auto max-w-[960px] space-y-6 px-4 py-4">
+      <main className={`${BODY_WIDTH} space-y-6 px-4 py-4`}>
         <Notices canSave={canSave} unreadable={unreadable} />
         {views.length === 0 && <p className="text-sm text-sub">{T.pastEmpty}</p>}
         {views.map((view) => (

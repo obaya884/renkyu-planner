@@ -13,7 +13,7 @@ export const MARK_CLASS: Readonly<Record<DayMark, string>> = {
 function Cell({ cell }: { cell: DayCell | null }) {
   if (cell === null) return <td />
   const classes = [
-    'mx-auto flex aspect-square w-full max-w-[18px] items-center justify-center rounded-sm text-[11px] leading-none',
+    'mx-auto flex aspect-square w-full max-w-[18px] items-center justify-center rounded-sm text-[11px] leading-none lg:max-w-[30px] lg:text-sm',
     cell.mark === null ? '' : MARK_CLASS[cell.mark],
     cell.grantDay ? 'outline outline-2 outline-offset-1 outline-long-line' : '',
   ]
@@ -30,7 +30,7 @@ function Cell({ cell }: { cell: DayCell | null }) {
   )
 }
 
-/** §3.6。1 か月。週の始まりは組み立ての結果に従う（F-108）。日付のマスは押せない。印は data-mark に持つ */
+/** §3.6。1 か月。週の始まりは組み立ての結果に従う（F-108）。日付のマスは押せない。印は data-mark に持つ。PC ではマスと字を大きくする（§4） */
 export function MonthCalendar({ month }: { month: MonthView }) {
   return (
     <table className="w-full table-fixed border-separate border-spacing-y-0.5 text-center">
@@ -38,7 +38,7 @@ export function MonthCalendar({ month }: { month: MonthView }) {
       <thead>
         <tr>
           {weekdayHeader(month.weekStart).map((w) => (
-            <th key={w} className="text-[11px] font-normal text-sub">
+            <th key={w} className="text-[11px] font-normal text-sub lg:text-xs">
               {w}
             </th>
           ))}

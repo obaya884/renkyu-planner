@@ -6,6 +6,7 @@ import { InviteCard } from '@/app/components/InviteCard'
 import { LongBreakStrip } from '@/app/components/LongBreakStrip'
 import { Notices } from '@/app/components/Notices'
 import { PastLink } from '@/app/components/PastLink'
+import { PC_SPLIT } from '@/app/components/pcLayout'
 import { QuarterSection } from '@/app/components/QuarterSection'
 import { QuarterTabs } from '@/app/components/QuarterTabs'
 import { BELOW_SUMMARY_TOP, StickySummary } from '@/app/components/StickySummary'
@@ -81,8 +82,8 @@ export function Planner({ holidays, children }: { holidays: HolidayData; childre
     <>
       <Notices canSave={canSave} unreadable={unreadable} />
       {settings.grantDay === null && <p className="text-sm">{APP_DESCRIPTION}</p>}
-      <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:gap-6">
-        <div ref={setCardsEl} className="lg:w-1/2">
+      <div className={`flex flex-col gap-3 lg:items-start ${PC_SPLIT}`}>
+        <div ref={setCardsEl}>
           {summary.state === 'unset' ? (
             <InviteCard onOpen={() => setSheet({ kind: 'grant', grantYearStart: null })} />
           ) : (
@@ -93,7 +94,7 @@ export function Planner({ holidays, children }: { holidays: HolidayData; childre
             />
           )}
         </div>
-        <div className="lg:w-1/2">
+        <div>
           <LongBreakStrip summary={summary} />
         </div>
       </div>
