@@ -24,6 +24,12 @@ export const T = {
   holidayMore: 'くわしく',
   aboutHolidays: '祝日について',
   settingsPageTitle: '設定｜連休プランナー',
+  // §2.1、§2.2（仮）
+  errorTitle: '画面を表示できませんでした',
+  errorRetry: 'もう一度試す',
+  notFoundTitle: 'ページが見つかりません',
+  notFoundToMain: '連休プランナーを開く',
+  notFoundPageTitle: 'ページが見つかりません｜連休プランナー',
   workMinutesLabel: '1 日の所定労働時間',
   calendarLabel: 'カレンダー',
   weekStartLabel: '週の始まり',
