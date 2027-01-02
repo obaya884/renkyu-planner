@@ -2,7 +2,8 @@ name: Holidays
 
 on:
   schedule:
-    - cron: '0 21 1 * *'
+    # 毎月 1 日の 21:17（UTC）＝ 日本時間 2 日の 6:17。毎時 0 分は GitHub Actions が混み、遅れたり飛ばされたりするので避ける
+    - cron: '17 21 1 * *'
   workflow_dispatch:
 
 permissions:
